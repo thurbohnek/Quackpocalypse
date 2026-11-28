@@ -26,7 +26,8 @@ const before = s.length;
 s = s.replace(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\s*/, '')
      .replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2[^"]*">/, '<style>\n' + css + '</style>');
 if (s.length === before || /fonts\.googleapis/.test(s)) { console.error('Could not replace the Google Fonts link in index.html'); process.exit(1); }
-const shell = fs.readFileSync('native/app-shell.js', 'utf8');
+let shell = fs.readFileSync('native/app-shell.js', 'utf8');
+if (process.env.DEBUG_TOUCH) shell += "\n;['pointerdown','pointerup','click','touchstart'].forEach(function(t){window.addEventListener(t,function(e){var el=e.target;console.log('[touch] '+t+' '+Math.round(e.clientX||0)+','+Math.round(e.clientY||0)+' '+(el&&(el.id||el.className||el.tagName)))},true)});window.addEventListener('error',function(e){console.log('[err] '+e.message+' '+e.lineno)});console.log('[touch] vp '+innerWidth+'x'+innerHeight+' dpr '+devicePixelRatio);\n";
 s = s.replace(/<\/body>/i, '<script>\n' + shell + '</script>\n</body>');
 fs.writeFileSync(f, s);
 console.log('www/index.html ready (' + s.length + ' bytes, local fonts, app shell)');

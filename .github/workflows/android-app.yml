@@ -21,6 +21,10 @@ on:
         description: 'versionName'
         required: true
         default: '1.0'
+      debug_touch:
+        description: 'Test build only: log touches and errors to logcat'
+        type: boolean
+        default: false
       emulator_test:
         description: 'Start the app on an Android emulator and save screenshots to branch ci-logs'
         type: boolean
@@ -54,6 +58,7 @@ jobs:
         env:
           VERSION_CODE: ${{ inputs.version_code }}
           VERSION_NAME: ${{ inputs.version_name }}
+          DEBUG_TOUCH: ${{ inputs.debug_touch && '1' || '' }}
         run: |
           set -o pipefail
           { npm install --no-audit --no-fund && bash scripts/prepare.sh; } 2>&1 | tee build.log
@@ -174,9 +179,15 @@ jobs:
             adb exec-out screencap -p > out/3-playing.png
             adb shell input keyevent 4
             sleep 2
+            adb exec-out screencap -p > out/4a-after-back.png
+            adb shell am start -n app.grane.quackpocalypse/.MainActivity
+            sleep 4
+            adb shell input keyevent 66
+            sleep 5
+            adb exec-out screencap -p > out/5-enter-on-play.png
             adb exec-out screencap -p > out/4-back-pause.png
             adb shell dumpsys window | grep -E "mCurrentFocus" > out/focus.txt || true
-            adb logcat -d | grep -iE "Capacitor|chromium|Console|AndroidRuntime|FATAL" | tail -400 > out/logcat.txt || true
+            adb logcat -d | grep -iE "Capacitor|chromium|Console|AndroidRuntime|FATAL|touch|\\[err" | tail -400 > out/logcat.txt || true
       - name: Save results (branch ci-logs)
         if: always()
         run: |
