@@ -1,0 +1,19 @@
+{
+  "appId": "app.grane.quackpocalypse",
+  "appName": "Quackpocalypse",
+  "webDir": "www",
+  "backgroundColor": "#5cc4d6",
+  "android": {
+    "backgroundColor": "#5cc4d6",
+    "appendUserAgent": "QuackpocalypseApp",
+    "webContentsDebuggingEnabled": false,
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#5cc4d6",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false
+  },
+  "loggingBehavior": "production"
+}

@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Makes the native Android project for Quackpocalypse from scratch (GitHub Actions, ubuntu).
+# Nothing under app/android or app/www is committed: this script regenerates it every time.
+#   VERSION_CODE=1 VERSION_NAME=1.0 bash scripts/prepare.sh
+# Copied and trimmed from stable-src/android-app/scripts/prepare.sh (Stable Stack). Replace with the
+# studio kit when it is ready.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+VC=${VERSION_CODE:?set VERSION_CODE}
+VN=${VERSION_NAME:?set VERSION_NAME}
+PKG=app.grane.quackpocalypse
+echo "Quackpocalypse Android: $VN ($VC), $PKG"
+
+# 1. The game is built into the app: www/index.html = ../index.html with
+#    - local fonts instead of Google Fonts (the app works offline and loads nothing from Google),
+#    - app-shell.js (Android back button).
+rm -rf www && mkdir -p www/fonts
+cp ../index.html www/index.html
+cp fonts/*.woff2 www/fonts/
+node - <<'NODE'
+const fs = require('fs');
+const f = 'www/index.html';
+let s = fs.readFileSync(f, 'utf8');
+const css = fs.readFileSync('fonts/fonts.css', 'utf8');
+const before = s.length;
+s = s.replace(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\s*/, '')
+     .replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2[^"]*">/, '<style>\n' + css + '</style>');
+if (s.length === before || /fonts\.googleapis/.test(s)) { console.error('Could not replace the Google Fonts link in index.html'); process.exit(1); }
+const shell = fs.readFileSync('native/app-shell.js', 'utf8');
+s = s.replace(/<\/body>/i, '<script>\n' + shell + '</script>\n</body>');
+fs.writeFileSync(f, s);
+console.log('www/index.html ready (' + s.length + ' bytes, local fonts, app shell)');
+NODE
+cp native/icon-512.png www/icon-512.png
+
+# 2. Fresh native project.
+rm -rf android
+npx cap add android
+npx cap sync android
+
+APP=android/app
+MAIN=$APP/src/main
+# 3. Version (package id comes from capacitor.config.json).
+sed -i -E "s/applicationId \"[^\"]+\"/applicationId \"$PKG\"/; s/versionCode [0-9]+/versionCode $VC/; s/versionName \"[^\"]+\"/versionName \"$VN\"/" $APP/build.gradle
+grep -nE "applicationId|versionCode|versionName" $APP/build.gradle
+grep -nE "targetSdk|compileSdk|minSdk" android/variables.gradle || true
+
+# 4. Portrait on phones (Android 16 ignores the lock on screens >= 600 dp, so tablets may still turn).
+sed -i -E 's#(<activity[^>]*android:name="\.MainActivity")#\1 android:screenOrientation="portrait"#' $MAIN/AndroidManifest.xml
+# 4b. Vibration (navigator.vibrate needs this permission in the WebView).
+grep -q "android.permission.VIBRATE" $MAIN/AndroidManifest.xml || \
+  sed -i -E 's#(<application)#<uses-permission android:name="android.permission.VIBRATE" />\n    \1#' $MAIN/AndroidManifest.xml
+grep -n "MainActivity\|uses-permission" $MAIN/AndroidManifest.xml
+
+# 5. Full screen activity, icons, splash.
+cp native/MainActivity.java $MAIN/java/app/grane/quackpocalypse/MainActivity.java
+cp -r native/res/. $MAIN/res/
+find $MAIN/res -name 'splash.png' -exec cp native/splash.png {} \;
+echo "Android project ready"
