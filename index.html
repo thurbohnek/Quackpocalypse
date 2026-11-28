@@ -614,7 +614,7 @@ function defaultSave(){
   return { v: 1, chips: 0, shop: {}, ducks: { sunny: true }, sel: 'sunny', heat: 0, maxHeat: 0,
     stage: 0, stageMax: 0, stageRec: {}, trueWins: 0, medals: {}, cosm: { medal: false, wear: true }, seen: {},
     stats: { kills: 0, runs: 0, wins: 0, bestTime: 0, bestLevel: 0, bestKills: 0, bosses: {}, evolved: 0, byType: {}, chipsTotal: 0, playTime: 0 },
-    settings: { sound: true, music: true, shake: true, nums: true, follow: false, gfx: 'auto', ctrl: 'float', ctrlPos: 'center', ctrlSize: 'M' } };
+    settings: { sound: true, music: true, shake: false, shakeMig: 0, nums: true, follow: false, gfx: 'auto', ctrl: 'float', ctrlPos: 'center', ctrlSize: 'M' } };
 }
 function mergeInto(base, o){
   if (!o || typeof o !== 'object') return base;
@@ -635,7 +635,7 @@ function loadSave(){
     const raw = localStorage.getItem(SAVE_KEY);
     if (raw){ const o = JSON.parse(raw); if (o && o.v === 1) return migrateSave(mergeInto(defaultSave(), o)); }
   } catch (e) {}
-  return defaultSave();
+  return migrateSave(defaultSave());
 }
 function migrateSave(s){
   // saves from before stages: a player who already won the bathtub gets stage 2
@@ -650,6 +650,8 @@ function migrateSave(s){
   // medals (added later): stages cleared before medals existed count as bronze
   for (const k in s.medals){ const m = Math.floor(+s.medals[k]) || 0; if (m > 0) s.medals[k] = Math.min(3, m); else delete s.medals[k]; }
   for (const k in s.stageRec) if (s.stageRec[k].clears > 0 && !(s.medals[k] >= 1)) s.medals[k] = 1;
+  // screen shake is off by default; switch it off once for older saves too (players can turn it back on)
+  if (!s.settings.shakeMig){ s.settings.shake = false; s.settings.shakeMig = 1; }
   s.stageMax = clamp(Math.floor(s.stageMax) || 0, 0, 9);
   s.stage = clamp(Math.floor(s.stage) || 0, 0, s.stageMax);
   return s;
