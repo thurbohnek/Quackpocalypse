@@ -5,6 +5,11 @@
   var C = window.Capacitor;
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
   document.documentElement.classList.add('in-app', 'app-' + C.getPlatform());
+  // No text selection or copy/share menu on long press in the app (the game is played with long presses).
+  var st = document.createElement('style');
+  st.textContent = 'html.in-app,html.in-app *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
+    'html.in-app input,html.in-app textarea{-webkit-user-select:text;user-select:text}';
+  document.head.appendChild(st);
   var App = C.Plugins && C.Plugins.App;
   if (!App || C.getPlatform() !== 'android') return;
   function shown(id){ var e = document.getElementById(id); return !!e && !e.classList.contains('hidden'); }
