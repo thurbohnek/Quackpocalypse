@@ -160,10 +160,11 @@ jobs:
             adb shell am start -n app.grane.quackpocalypse/.MainActivity
             sleep 15
             adb exec-out screencap -p > out/1-title-offline.png
-            adb shell input tap 540 890
+            WH=$(adb shell wm size | grep -oE '[0-9]+x[0-9]+' | tail -1); W=${WH%x*}; H=${WH#*x}; echo "screen $W x $H" > out/screen.txt
+            adb shell input tap $((W/2)) $((H*32/100))
             sleep 8
             adb exec-out screencap -p > out/2-after-play.png
-            adb shell input swipe 540 1500 800 1300 1500
+            adb shell input swipe $((W/2)) $((H*7/10)) $((W*3/4)) $((H*6/10)) 1500
             sleep 4
             adb exec-out screencap -p > out/3-playing.png
             adb shell input keyevent 4
