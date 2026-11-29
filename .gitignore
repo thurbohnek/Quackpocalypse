@@ -1,3 +1,4 @@
 .studio/
 dist/
 studio-kit/node_modules/
+app/dist/
