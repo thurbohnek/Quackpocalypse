@@ -1,5 +1,5 @@
 {
-  "$comment": "Studio kit settings (studio-kit/README.md). Everything here is public. So far Quackpocalypse only uses the kit's Studio.grane intro (\"modules\"); the rest of the kit comes when the apps move to the kit. Build: node studio-kit/build/studio-build.mjs (puts the kit into index.html between <!--studio-kit:start/end--> – run it after changing index.html).",
+  "$comment": "Studio kit settings (studio-kit/README.md). Everything here is public. So far Quackpocalypse uses the kit's Studio.grane intro and anonymous stats + Send feedback (\"modules\"); the rest of the kit comes when the apps move to the kit. Build: node studio-kit/build/studio-build.mjs (puts the kit into index.html between <!--studio-kit:start/end--> – run it after changing index.html).",
   "id": "quackpocalypse",
   "name": "Quackpocalypse",
   "fullName": "Quackpocalypse: Duck Survivor",
@@ -7,8 +7,24 @@
   "version": "1.0",
   "background": "#5cc4d6",
   "intro": true,
-  "modules": ["intro"],
-  "game": { "buildCmd": "", "html": "index.html", "out": "index.html" },
-  "ios": { "bundleId": "app.grane.quackpocalypse" },
-  "android": { "package": "app.grane.quackpocalypse", "orientation": "portrait" }
+  "modules": [
+    "intro",
+    "stats"
+  ],
+  "game": {
+    "buildCmd": "",
+    "html": "index.html",
+    "out": "index.html"
+  },
+  "ios": {
+    "bundleId": "app.grane.quackpocalypse"
+  },
+  "android": {
+    "package": "app.grane.quackpocalypse",
+    "orientation": "portrait"
+  },
+  "supabase": {
+    "url": "https://aagsijugicoyvrjpbwfk.supabase.co",
+    "key": "sb_publishable_Kzy-J-6VZMON4a6B-4IOqA_ENuDzXmj"
+  }
 }
