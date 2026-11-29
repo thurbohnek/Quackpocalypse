@@ -6,7 +6,7 @@
 #     On the first run the workflow makes the upload key, encrypts it with that password and commits it as
 #     .github/android/upload.jks.enc. Later runs decrypt and use it. Keep the password: it is the only way to open the key.
 #   - Without the secret the APK is signed with a throwaway test key (fine for installing on a phone, NOT for Play),
-#     and no .aab is made.
+#     and the .aab is unsigned (Quackpocalypse-unsigned.aab, to be signed by hand). Builds also go to branch ci-builds.
 # Copied and trimmed from stable-src/.github/workflows/android-app.yml (Stable Stack); replace with the studio kit later.
 name: Android app
 
@@ -113,10 +113,22 @@ jobs:
           if [ "${{ steps.key.outputs.play }}" = "1" ]; then
             cp android/app/build/outputs/bundle/release/app-release.aab Quackpocalypse.aab
             jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore signing.keystore -storepass "$KEY_PASS" -keypass "$KEY_PASS" Quackpocalypse.aab upload
+          else
+            # no upload key in CI: an unsigned bundle that can be signed by hand (jarsigner) for the first Play upload
+            cp android/app/build/outputs/bundle/release/app-release.aab Quackpocalypse-unsigned.aab
           fi
           rm -f signing.keystore aligned.apk
           ls -la Quackpocalypse.*
           echo "::notice::Built Quackpocalypse ${{ inputs.version_name }} (${{ inputs.version_code }}), Play bundle: ${{ steps.key.outputs.play == '1' && 'yes' || 'no (test key)' }}"
+
+      - name: Publish build to branch ci-builds
+        working-directory: app
+        run: |
+          D=$(mktemp -d); cp Quackpocalypse*.aab Quackpocalypse.apk "$D"/
+          printf 'run %s\nversionCode %s\nversionName %s\ncommit %s\n' "$GITHUB_RUN_ID" "${{ inputs.version_code }}" "${{ inputs.version_name }}" "$GITHUB_SHA" > "$D/BUILD.txt"
+          cd "$D" && git init -q -b ci-builds && git add . \
+            && git -c user.name=ci -c user.email=ci@local commit -qm "android build $GITHUB_RUN_ID" \
+            && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-builds
 
       - name: Save build log on failure (branch ci-logs)
         if: failure()
@@ -130,7 +142,7 @@ jobs:
         with:
           name: android-app
           path: |
-            app/Quackpocalypse.aab
+            app/Quackpocalypse*.aab
             app/Quackpocalypse.apk
 
   # Starts the APK on an emulator (online and offline) and saves screenshots + log to branch ci-logs (android-app-test/).
