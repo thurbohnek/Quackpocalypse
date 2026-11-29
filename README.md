@@ -36,3 +36,11 @@ This is **not** open-source software. The code, graphics, sounds and music may n
 Fonts (Luckiest Guy and Nunito) are loaded from Google Fonts and remain under their own open licenses.
 
 Contact: studio.grane@gmail.com
+
+## Studio kit (Studio.grane intro)
+The Studio.grane logo intro (the same as in Stable Stack) comes from the shared studio kit (`studio-kit/`, a copy of
+`thurbohnek/studio-kit`). `node studio-kit/build/studio-build.mjs` puts the kit into `index.html` itself, between
+`<!--studio-kit:start-->` and `<!--studio-kit:end-->` (settings: `studio.config.json`, so far only `"modules": ["intro"]`).
+Don't edit between the markers; run the build again after changing `index.html` (it replaces the old kit part, never adds a
+second one). The app's launch screen is #0E1330, the intro's background. The intro does not show in automated browsers
+(Playwright); `?intro=1` forces it, `?nointro` skips it.

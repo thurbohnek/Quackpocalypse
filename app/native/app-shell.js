@@ -1,6 +1,7 @@
 /* Quackpocalypse app shell (added to index.html by app/scripts/prepare.sh, only inside the store apps).
    Android back button: works like Esc in the game (pause in a run, back to the title from menus,
-   close dialogs). On the title screen it sends the app to the background instead of closing it. */
+   close dialogs). On the title screen it sends the app to the background instead of closing it.
+   During the Studio.grane intro (studio kit) back skips the intro. */
 (function(){
   var C = window.Capacitor;
   if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
@@ -14,6 +15,8 @@
   if (!App || C.getPlatform() !== 'android') return;
   function shown(id){ var e = document.getElementById(id); return !!e && !e.classList.contains('hidden'); }
   App.addListener('backButton', function(){
+    // during the Studio.grane intro (studio kit) back just skips the intro
+    if (window.Studio && Studio.intro && Studio.intro.active){ Studio.intro.end(); return; }
     if (shown('scrTitle') && !shown('confirm')){ App.minimizeApp(); return; }
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true }));
   });
