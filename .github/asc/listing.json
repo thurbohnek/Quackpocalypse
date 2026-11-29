@@ -1,0 +1,21 @@
+{
+  "version": "1.0",
+  "locales": {
+    "en-US": {
+      "description": "The grime apocalypse has arrived – and one brave rubber duck stands in its way.\n\nQuackpocalypse is a fast, colourful arena survivor. Swim around, your weapons fire by themselves, and waves of suds, sponges, socks and worse come at you from every side. Pop them, collect pearls, level up and build a combo of weapons that turns the bathtub into a bubble storm. Survive 12 minutes and beat the final boss to clear the stage.\n\nTEN WORLDS, FORTY BOSSES\nThe Bathtub, Kitchen Sink, Swimming Pool, Laundry Room, Garden Pond, Hot Spring, Tide Pool, Frozen Lake, The Sewer and the Grime Factory – each with its own hazard, new enemies and four bosses.\n\nBUILD YOUR DUCK\n• 16 weapons, each with 5 levels and an evolution\n• 13 passive items to combine\n• 9 ducks to unlock, each with its own starting weapon and trait\n• Permanent upgrades bought with rubber chips\n\nREWARDS FOR SKILL\nDeal more damage and bosses come sooner. Earn bronze, silver and gold medals, speed and no-hit bonuses, and push the Water Temperature higher after your first win.\n\nPLAY YOUR WAY\nFloating stick, fixed stick, arrow buttons, tap to swim, swipe or tilt – pick the controls that suit you. Short runs, one hand, fully offline.\n\nNo account, no ads, no purchases. Just you, a duck and a very big bathtub.",
+      "keywords": "roguelite,roguelike,bullet,heaven,hell,horde,arena,shooter,auto,offline,boss,rubber,bath,idle",
+      "promotionalText": "One brave rubber duck. Ten soapy worlds. Forty bosses. Swim, dodge and let your weapons do the rest – then evolve them into something ridiculous.",
+      "subtitle": "Rubber duck arena survivor",
+      "supportUrl": "https://studio.grane.app/contact.html",
+      "marketingUrl": "https://studio.grane.app/",
+      "privacyPolicyUrl": "https://thurbohnek.github.io/Quackpocalypse/privacy.html"
+    }
+  },
+  "primaryCategory": "GAMES",
+  "primarySubcategoryOne": "GAMES_ACTION",
+  "primarySubcategoryTwo": "GAMES_ARCADE",
+  "copyright": "2026 Studio.grane",
+  "age": {
+    "violenceCartoonOrFantasy": "INFREQUENT_OR_MILD"
+  }
+}
