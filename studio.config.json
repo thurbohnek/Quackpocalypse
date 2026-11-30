@@ -34,5 +34,6 @@
   "app": {
     "buildCmd": "node app/build-page.mjs",
     "page": "app/dist/index.html"
-  }
+  },
+  "iconBackground": "#25377F"
 }
