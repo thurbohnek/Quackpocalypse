@@ -5,7 +5,7 @@
 <!--studio-kit:start--><meta name="studio-game" content="quackpocalypse">
 <meta name="studio-version" content="1.0">
 <meta name="studio-native" content="">
-<meta name="studio-kit" content="1.2.3"><!--studio-kit:end-->
+<meta name="studio-kit" content="1.2.7"><!--studio-kit:end-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1a2a">
@@ -500,7 +500,7 @@ h1,h2,h3{margin:0}
     </div>
   </div>
 </div>
-<!--studio-kit:start--><script data-studio-kit>window.STUDIO_CONFIG={"id":"quackpocalypse","name":"Quackpocalypse","fullName":"Quackpocalypse: Duck Survivor","storagePrefix":"duckDefense.","version":"1.0","background":"#5cc4d6","intro":true,"modules":["intro","stats"],"ios":{"bundleId":"app.grane.quackpocalypse","deviceFamily":"1","phoneOrientations":["Portrait"]},"android":{"package":"app.grane.quackpocalypse","orientation":"portrait"},"supabase":{"url":"https://aagsijugicoyvrjpbwfk.supabase.co","key":"sb_publishable_Kzy-J-6VZMON4a6B-4IOqA_ENuDzXmj"},"app":{"buildCmd":"node app/build-page.mjs","page":"app/dist/index.html"}};
+<!--studio-kit:start--><script data-studio-kit>window.STUDIO_CONFIG={"id":"quackpocalypse","name":"Quackpocalypse","fullName":"Quackpocalypse: Duck Survivor","storagePrefix":"duckDefense.","version":"1.0","background":"#5cc4d6","intro":true,"modules":["intro","stats"],"ios":{"bundleId":"app.grane.quackpocalypse","deviceFamily":"1","phoneOrientations":["Portrait"]},"android":{"package":"app.grane.quackpocalypse","orientation":"portrait"},"supabase":{"url":"https://aagsijugicoyvrjpbwfk.supabase.co","key":"sb_publishable_Kzy-J-6VZMON4a6B-4IOqA_ENuDzXmj"},"app":{"buildCmd":"node app/build-page.mjs","page":"app/dist/index.html"},"iconBackground":"#25377F"};
 /* ===== Studio.grane kit: core =====
    One global, `Studio`, shared by every Studio.grane game. The build (build/studio-build.mjs) puts
    window.STUDIO_CONFIG (from studio.config.json) in front of these files.
@@ -5265,7 +5265,7 @@ function step(dt){
   run.time += run.won ? 0 : dt;
   if (!run.won) updateEt();
   if (run.comboT > 0){ run.comboT -= dt; if (run.comboT <= 0) run.combo = 0; }
-  if (run.won){ run.winT -= dt; if (run.winT <= 0 && !run.over){ endRun(true); return; } }
+  if (run.won){ run.winT -= dt; if (run.winT <= 0 && !run.over){ if (run.trueWin && !bot) startEnding(); else endRun(true); return; } }
   if (!player.alive && player.deadT > 1.5 && !run.over){ endRun(false); return; }
   if (pearlPitchT > 0) pearlPitchT -= dt;
   updateStage(dt);
@@ -6444,11 +6444,206 @@ function drawTitleScene(t){
   drawDuck(ctx, dk, 48, { blink: (t % 3.5) < 0.12 }); ctx.restore();
 }
 
+/* ------------------------------ THE ENDING ------------------------------ */
+// After the Grime Machine (stage 10) falls: meltdown, a sparkling bath party, a surrendering soap sud,
+// credits, then the usual end screen. Tap or press a key to skip.
+let endingT = 0, endingCue = 0, ENDING = null;
+const ENDING_LEN = 36;
+const ENDING_TAGS = { king: '(demoted to peasant)', pan: '(finally washed)', shark: '(deflated)', spin: '(still dizzy)', toad: '(hopped it)',
+  geyser: '(cooled down)', kraken: '(lost at sea)', globe: '(shaken, not stirred)', gator: '(back down the drain)', engine: '(unplugged)' };
+function startEnding(){
+  state = 'ending'; endingT = 0; endingCue = 0; releaseInput(); Snd.duck(false);
+  $('hud').classList.add('hidden'); $('hint').classList.remove('show'); $('banner').classList.remove('show');
+  const hero = DUCKS.find(d => d.id === SAVE.sel) || DUCKS[0];
+  // everyone who is (or is about to be, for this clear) unlocked joins the party
+  const pals = DUCKS.filter(d => d !== hero && (SAVE.ducks[d.id] || /Stage 10/.test(d.lock || ''))).slice(0, 10);
+  const cues = [[0.2, 'warn'], [0.8, 'zap'], [1.3, 'sizzle'], [1.7, 'warn'], [2.1, 'zap'], [2.5, 'roar'], [2.95, 'boom'], [3.2, 'bigpop'],
+    [3.9, 'fanfare'], [4.15, 'quack']];
+  pals.forEach((d, i) => cues.push([5.0 + i * 0.28 + 0.75, 'squeak']));
+  cues.push([9.4, 'squeak'], [10.5, 'squeak'], [11.35, 'boing'], [31.6, 'quack'], [33.1, 'boing']);
+  cues.sort((a, b) => a[0] - b[0]);
+  const C = [['logo', 'QUACKPOCALYPSE'], ['gap'], ['head', 'Starring'], ['name', hero.name], ['small', 'as the duck who just wanted a bath'], ['gap']];
+  if (pals.length){ C.push(['head', 'With']); for (const d of pals) C.push(['name', d.name]); C.push(['gap']); }
+  C.push(['head', 'And the grime']);
+  for (const st of STAGES){ C.push(['name', ETYPES[st.final].name]); C.push(['small', ENDING_TAGS[st.final] || '(rinsed)']); }
+  C.push(['gap'], ['head', 'Special guest'], ['name', 'The Toaster'], ['small', '(still angry)'], ['gap'],
+    ['head', 'Grime popped'], ['name', fmtNum((SAVE.stats.kills | 0) + run.kills)], ['gap'],
+    ['head', 'Made by'], ['name', 'Studio.grane'], ['gap'],
+    ['small', 'No rubber ducks were harmed'], ['small', 'in the making of this game.'], ['smally', 'Several sponges were.'], ['gap'], ['gap'],
+    ['name', 'Thank you for playing!']);
+  ENDING = { hero, pals, cues, credits: C };
+}
+function updateEnding(dt){
+  endingT += dt;
+  const q = ENDING.cues; while (endingCue < q.length && q[endingCue][0] <= endingT){ Snd.play(q[endingCue][1]); endingCue++; }
+  if (endingT >= ENDING_LEN) finishEnding();
+}
+function finishEnding(){ if (state !== 'ending') return; ENDING = null; endRun(true); }
+function skipEnding(){ if (state === 'ending' && endingT > 0.8) finishEnding(); }
+
+const ehash = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const eBack = k => { k = clamp(k, 0, 1); const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+function eText(g, txt, x, y, size, fill, o){
+  o = o || {};
+  g.font = o.nun ? '900 ' + size + "px 'Nunito', sans-serif" : size + "px 'Luckiest Guy', 'Arial Rounded MT Bold', sans-serif";
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.lineWidth = Math.max(3, size * (o.nun ? 0.26 : 0.2)); g.strokeStyle = INK; g.strokeText(txt, x, y);
+  g.fillStyle = fill; g.fillText(txt, x, y);
+}
+// a caption that pops in at t0 and fades out at t1
+function eCap(g, T, t0, t1, txt, x, y, size, fill, o){
+  if (T < t0 || T > t1) return;
+  const s = eBack((T - t0) / 0.28), a = clamp((t1 - T) / 0.25, 0, 1);
+  g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(s, s);
+  const maxW = W - 28; g.font = (o && o.nun ? '900 ' + size + "px 'Nunito', sans-serif" : size + "px 'Luckiest Guy', sans-serif");
+  // wrap long lines to the screen width
+  const words = txt.split(' '), lines = []; let line = '';
+  for (const w of words){ const tryL = line ? line + ' ' + w : w; if (g.measureText(tryL).width > maxW && line){ lines.push(line); line = w; } else line = tryL; }
+  lines.push(line);
+  lines.forEach((l, i) => eText(g, l, 0, (i - (lines.length - 1) / 2) * size * 1.12, size, fill, o));
+  g.restore();
+}
+function drawFlag(g, x, y, s, t){
+  g.strokeStyle = INK; g.lineWidth = Math.max(2, s * 0.08); g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - s * 1.6); g.stroke();
+  const w = Math.sin(t * 9) * s * 0.12;
+  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(x, y - s * 1.6);
+  g.quadraticCurveTo(x + s * 0.5, y - s * 1.6 + w, x + s * 0.95, y - s * 1.5 + w * 1.4);
+  g.lineTo(x + s * 0.95, y - s * 1.05 + w * 1.4); g.quadraticCurveTo(x + s * 0.5, y - s * 1.12 + w, x, y - s * 1.1); g.closePath();
+  g.fill(); g.lineWidth = Math.max(1.5, s * 0.06); g.stroke();
+}
+function drawEnding(t){
+  const g = ctx, T = endingT, E = ENDING; if (!E) return;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const m = Math.min(W, H), cx = W / 2;
+  if (T < 3.6){
+    // ---------- meltdown in the factory
+    const k = T / 3.2;
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#20242e'); bg.addColorStop(1, '#3a3530'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#15181f'; for (let i = 0; i < 6; i++){ const px = (i + 0.5) * W / 6; g.fillRect(px - 9, 0, 18, H); g.fillRect(px - 15, H * (0.2 + 0.13 * (i % 3)), 30, 12); }
+    const alarm = Math.max(0, Math.sin(T * 9)); g.fillStyle = 'rgba(255,40,30,' + (0.08 + 0.2 * alarm * k) + ')'; g.fillRect(0, 0, W, H);
+    const my = H * 0.52, r = m * 0.25 * (1 + 0.08 * k), sh = 1.5 + k * k * 9;
+    const gl = g.createRadialGradient(cx, my, r * 0.3, cx, my, r * 2.4); gl.addColorStop(0, 'rgba(255,120,40,' + (0.25 + 0.5 * k) + ')'); gl.addColorStop(1, 'rgba(255,60,20,0)');
+    g.fillStyle = gl; g.fillRect(0, 0, W, H);
+    // smoke
+    for (let i = 0; i < 18; i++){ const b = i * 0.17, a = T - b; if (a < 0 || a > 1.6) continue; const hx = ehash(i) - 0.5;
+      g.fillStyle = 'rgba(70,70,78,' + (0.55 * (1 - a / 1.6)) + ')'; g.beginPath(); g.arc(cx + hx * r * 1.4 + hx * a * 60, my - r * 0.7 - a * 110, 10 + a * 26, 0, TAU); g.fill(); }
+    g.save(); g.translate(cx + (ehash(Math.floor(T * 30)) - 0.5) * sh, my + (ehash(Math.floor(T * 30) + 7) - 0.5) * sh);
+    const pulse = 1 + Math.sin(T * 28) * 0.025 * k; g.scale(pulse, 1 / pulse);
+    drawEnemyShape(g, 'engine', r); g.restore();
+    // sparks and flying gears
+    g.lineCap = 'round';
+    for (let i = 0; i < 50; i++){ const b = 0.25 + i * 0.055, a = T - b; if (a < 0 || a > 0.7) continue;
+      const ang = ehash(i * 3) * TAU, sp = 220 + ehash(i * 5) * 260, x = cx + Math.cos(ang) * (r * 0.5 + sp * a), y = my + Math.sin(ang) * (r * 0.5 + sp * a) + 300 * a * a;
+      g.strokeStyle = ehash(i) > 0.5 ? '#ffd23f' : '#ff8a3d'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x - Math.cos(ang) * 10, y - Math.sin(ang) * 10 - 6 * a); g.stroke(); }
+    for (let i = 0; i < 5; i++){ const b = 1.9 + i * 0.22, a = T - b; if (a < 0) continue; const ang = -0.4 - ehash(i + 40) * 2.4;
+      g.save(); g.translate(cx + Math.cos(ang) * (r * 0.6 + 330 * a), my + Math.sin(ang) * (r * 0.6 + 330 * a) + 500 * a * a); g.rotate(a * 9); drawEnemyShape(g, 'gear', 13); g.restore(); }
+    eCap(g, T, 0.35, 3.0, 'Wait... the Grime Machine is', cx, H * 0.15, 21, '#fff', { nun: 1 });
+    eCap(g, T, 1.35, 3.0, 'OVERHEATING?!', cx, H * 0.215, 36, '#ff6b6b');
+    // the big boom
+    if (T > 2.95){ const a = (T - 2.95) / 0.4; g.fillStyle = 'rgba(255,250,235,' + Math.min(1, a * 1.4) + ')'; g.beginPath(); g.arc(cx, my, Math.max(0, a) * Math.hypot(W, H), 0, TAU); g.fill(); }
+    if (T > 3.35){ g.fillStyle = '#fffaf0'; g.fillRect(0, 0, W, H); }
+    drawSkip(g, T);
+    return;
+  }
+  // ---------- the sparkling bath
+  const ofs = t * 18, tile = waterTile;
+  g.fillStyle = STAGES[0].pal.water; g.fillRect(0, 0, W, H);
+  if (tile){ g.save(); const sc = 0.5; g.scale(sc, sc); g.translate(-(ofs % tile.width), -((ofs * 0.6) % tile.height)); g.fillStyle = g.createPattern(tile, 'repeat'); g.fillRect(0, 0, W / sc + tile.width, H / sc + tile.height); g.restore(); }
+  // sun rays
+  g.save(); g.translate(cx, -H * 0.1); g.rotate(Math.sin(t * 0.3) * 0.08);
+  for (let i = 0; i < 7; i++){ g.rotate(TAU / 14); g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.moveTo(0, 0); g.lineTo(-40, H * 1.4); g.lineTo(40, H * 1.4); g.closePath(); g.fill(); }
+  g.restore();
+  // sparkles
+  for (let i = 0; i < 26; i++){ const x = ehash(i) * W, y = ehash(i + 50) * H, tw = Math.max(0, Math.sin(t * 3 + i * 1.7)); if (tw < 0.2) continue;
+    const s = 3 + tw * 6; g.fillStyle = 'rgba(255,255,255,' + (0.4 + tw * 0.6) + ')'; g.beginPath();
+    g.moveTo(x, y - s); g.quadraticCurveTo(x, y, x + s, y); g.quadraticCurveTo(x, y, x, y + s); g.quadraticCurveTo(x, y, x - s, y); g.quadraticCurveTo(x, y, x, y - s); g.fill(); }
+  // ducks: centre stage first, then they move down so the credits can roll above them
+  const down = clamp((T - 12.0) / 1.2, 0, 1), dk = down * down * (3 - 2 * down);
+  const s = m * (0.13 - 0.055 * dk), cy = H * (0.56 + 0.27 * dk);
+  const lookSud = T > 9.3 && T < 11.6;
+  const n = E.pals.length;
+  // shadows + pals behind the hero first (upper half of the ring)
+  const order = E.pals.map((d, i) => { const a = i / Math.max(1, n) * TAU - Math.PI / 2 + 0.3; return { d, i, a, z: Math.sin(a) }; }).sort((p, q) => p.z - q.z);
+  const drawPal = p => {
+    const st = 5.0 + p.i * 0.28, k = clamp((T - st) / 0.75, 0, 1); if (k <= 0) return;
+    const e = 1 - Math.pow(1 - k, 3), rx = s * 3.0, ry = s * 1.25;
+    const tx = cx + Math.cos(p.a) * rx, ty = cy + Math.sin(p.a) * ry;
+    const fx = cx + Math.cos(p.a) * (W * 0.9), fy = cy + Math.sin(p.a) * (H * 0.6);
+    const x = fx + (tx - fx) * e, y = fy + (ty - fy) * e - (k >= 1 ? Math.abs(Math.sin(t * 5 + p.i * 1.3)) * s * 0.22 : 0);
+    const ps = s * 0.72;
+    g.fillStyle = 'rgba(16,80,100,.22)'; g.beginPath(); g.ellipse(x, y + ps * 0.85, ps, ps * 0.26, 0, 0, TAU); g.fill();
+    g.save(); g.translate(x, y); if (!lookSud && (k < 1 ? fx > tx : x > cx)) g.scale(-1, 1); drawDuck(g, p.d, ps); g.restore();
+  };
+  for (const p of order) if (p.z < 0) drawPal(p);
+  // the hero
+  const hk = (T - 3.95) / 0.45; if (hk > 0){
+    const sc = eBack(hk), bob = Math.sin(t * 3.4) * s * 0.08, hop = T > 4.6 && T < 9 ? Math.abs(Math.sin((T - 4.6) * 6)) * s * 0.18 : 0;
+    g.fillStyle = 'rgba(16,80,100,.25)'; g.beginPath(); g.ellipse(cx, cy + s * 0.9, s * 1.1 * sc, s * 0.3 * sc, 0, 0, TAU); g.fill();
+    g.save(); g.translate(cx, cy + bob - hop); g.scale(sc, sc); drawDuck(g, E.hero, s); g.restore();
+  }
+  for (const p of order) if (p.z >= 0) drawPal(p);
+  // the last soap sud, waving a white flag
+  if (T > 9.0 && T < 12.4){
+    const r = s * 0.55, sx0 = W + r * 2, sx1 = W * 0.82, gy = cy + s * 2.3;
+    let x, y = gy;
+    if (T < 9.9) x = sx0 + (sx1 - sx0) * easeOut((T - 9.0) / 0.9);
+    else if (T < 11.3) x = sx1 + Math.sin(T * 14) * 1.5;
+    else { const a = (T - 11.3) / 0.9; x = sx1 + a * (W * 0.45); y = gy - Math.sin(Math.min(1, a * 1.6) * Math.PI) * s * 1.6; }
+    g.fillStyle = 'rgba(16,80,100,.22)'; g.beginPath(); g.ellipse(x, gy + r * 0.8, r, r * 0.25, 0, 0, TAU); g.fill();
+    g.save(); g.translate(x, y); g.scale(-1, 1); drawEnemyShape(g, 'suds', r); g.restore();
+    drawFlag(g, x - r * 0.9, y - r * 0.2, r, t);
+    if (T > 10.0 && T < 11.25){
+      const bx = x - r * 0.4, by = y - r * 2.9, bw = 92, bh = 38;
+      g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = 3;
+      g.beginPath(); g.roundRect ? g.roundRect(bx - bw / 2, by - bh / 2, bw, bh, 14) : g.rect(bx - bw / 2, by - bh / 2, bw, bh); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(bx + 6, by + bh / 2 - 1); g.lineTo(bx + 16, by + bh / 2 + 12); g.lineTo(bx + 20, by + bh / 2 - 1); g.fillStyle = '#fff'; g.fill(); g.stroke();
+      g.fillStyle = INK; g.font = "900 17px 'Nunito', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('...truce?', bx, by + 1);
+    }
+  }
+  drawConfetti(t);
+  // white flash fading out
+  if (T < 4.3){ g.fillStyle = 'rgba(255,250,240,' + clamp((4.3 - T) / 0.7, 0, 1) + ')'; g.fillRect(0, 0, W, H); }
+  eCap(g, T, 4.35, 8.9, 'GRIME-FREE!', cx, H * 0.15, 46, '#ffd23f');
+  eCap(g, T, 5.2, 8.9, 'Every tub, sink and pond is sparkling again.', cx, H * 0.235, 20, '#fff', { nun: 1 });
+  eCap(g, T, 9.6, 12.2, '(One soap sud has surrendered.)', cx, H * 0.2, 20, '#fff', { nun: 1 });
+  // ---------- credits
+  if (T > 12.4 && T < 31.8){
+    const LH = { logo: 70, head: 40, name: 34, small: 26, smally: 26, gap: 34 };
+    let total = 0; for (const c of E.credits) total += LH[c[0]];
+    const top = H * 0.07, bot = H * 0.68, prog = (T - 12.6) / 18.6;
+    let y = bot + 20 - prog * (bot - top + total + 40);
+    for (const c of E.credits){
+      const h = LH[c[0]], yc = y + h / 2; y += h; if (c[0] === 'gap' || yc < top - 40 || yc > bot + 40) continue;
+      const a = clamp((yc - top) / 50, 0, 1) * clamp((bot - yc) / 50, 0, 1); if (a <= 0) continue;
+      g.globalAlpha = a;
+      if (c[0] === 'logo') eText(g, c[1], cx, yc, Math.min(46, W / 8.2), '#ffd23f');
+      else if (c[0] === 'head') eText(g, c[1].toUpperCase(), cx, yc, 19, '#8fe0f0', { nun: 1 });
+      else if (c[0] === 'name') eText(g, c[1], cx, yc, 27, '#fff');
+      else eText(g, c[1], cx, yc, 17, c[0] === 'smally' ? '#ffd23f' : '#fff', { nun: 1 });
+      g.globalAlpha = 1;
+    }
+  }
+  // ---------- the end?
+  eCap(g, T, 31.5, 40, 'THE END', cx, H * 0.3, 58, '#fff');
+  eCap(g, T, 33.0, 40, '...?', cx + 136, H * 0.3 - 26, 30, '#ffd23f');
+  eCap(g, T, 34.0, 40, 'The grime will be back. Try hotter water!', cx, H * 0.42, 19, '#fff', { nun: 1 });
+  drawSkip(g, T);
+}
+function drawSkip(g, T){
+  if (T < 1.2 || T > 31) return;
+  g.globalAlpha = clamp((T - 1.2) / 0.5, 0, 1) * 0.75;
+  g.font = "800 13px 'Nunito', sans-serif"; g.textAlign = 'right'; g.textBaseline = 'bottom';
+  g.fillStyle = T < 3.6 ? 'rgba(255,255,255,.8)' : INK; g.fillText('Tap to skip', W - 14, H - 14 - (window.visualViewport ? 0 : 0));
+  g.globalAlpha = 1;
+}
+
 function render(t){
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, cv.width, cv.height);
   syncWaterStage();
   if (!run || state === 'title' || state === 'menu'){ drawTitleScene(t); return; }
+  if (state === 'ending'){ drawEnding(t); return; }
   let sx = 0, sy = 0;
   if (shake > 0){ sx = rand(-shake, shake); sy = rand(-shake, shake); }
   placeWater(W / 2 - cam.x * cam.scale + sx, H / 2 - cam.y * cam.scale + sy, cam.scale);
@@ -7074,9 +7269,11 @@ gameEl.addEventListener('pointerup', endPointer);
 gameEl.addEventListener('pointercancel', endPointer);
 gameEl.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') input.mouseIn = false; });
 gameEl.addEventListener('contextmenu', ev => ev.preventDefault());
+window.addEventListener('pointerdown', () => { if (state === 'ending') skipEnding(); }, true);
 window.addEventListener('keydown', ev => {
   Snd.init();
   const c = ev.code;
+  if (state === 'ending'){ skipEnding(); ev.preventDefault(); return; }
   if (!$('confirm').classList.contains('hidden')){ if (c === 'Escape'){ closeConfirm(false); ev.preventDefault(); } return; }
   if (state === 'play'){
     if (c === 'Escape' || c === 'KeyP'){ pauseGame(); ev.preventDefault(); return; }
@@ -7181,12 +7378,15 @@ function frame(now){
     }
     if (n >= 3) acc = 0;
     if (run && !run.over) updateHUD();
+  } else if (state === 'ending' && ENDING){
+    updateEnding(dt);
   }
   render(clock);
 }
 // which music track should be playing (null = silence, e.g. while a stinger plays)
 function musicKey(){
   if (!run || state === 'title' || state === 'menu') return 'title';
+  if (state === 'ending') return endingT < 6.2 ? null : 'title';
   if (state === 'end') return clock - (run.endClock || 0) < (run.won ? 2.6 : 1.4) ? null : 'title';
   if (run.won || !player.alive) return null;
   let k = null;
@@ -7238,7 +7438,8 @@ if (DEV) window.__duckDefense = {
   DMG_NEED, BOSS_FILL, meterNeed, meterDmg, stunE, bossTouch, MEDAL_T, COMBO_TIERS, UNTOUCH, comboMul, medalFor, timeBonusPct, chestUseful, hurtPlayer, goldCount,
   reloadSave(){ SAVE = loadSave(); return SAVE; }, persist, migrateSave, defaultSave, mergeInto,
   get resumeCD(){ return resumeCD; },
-  openStats, renderStats, beastGroups, killCount
+  openStats, renderStats, beastGroups, killCount,
+  startEnding, skipEnding, get endingT(){ return endingT; }
 };
 
 makePatterns();
