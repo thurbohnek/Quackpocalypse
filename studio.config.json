@@ -4,7 +4,7 @@
   "name": "Quackpocalypse",
   "fullName": "Quackpocalypse: Duck Survivor",
   "storagePrefix": "duckDefense.",
-  "version": "1.0",
+  "version": "1.0.1",
   "background": "#5cc4d6",
   "intro": true,
   "modules": [
