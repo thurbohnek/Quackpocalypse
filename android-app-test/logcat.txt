@@ -1,0 +1,133 @@
+12-03 09:27:51.270  2583  2583 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~xyLonjC7CxXtbJ7yzlPdCw==/com.google.android.webview-qIAaxYdJ8_fBBoc72XsOlA==/WebViewGoogle.apk): ok
+12-03 09:27:51.279  2583  2615 I chromium: [1203/092751.276925:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-03 09:27:51.280  2583  2615 I chromium: [1203/092751.280628:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-03 09:27:51.324   564   599 I ActivityManager: Start proc 2619:com.google.android.webview:webview_service/u0a151 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+12-03 09:27:51.443  2583  2648 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-03 09:27:51.458   564   599 I ActivityManager: Start proc 2621:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {app.grane.quackpocalypse/org.chromium.content.app.SandboxedProcessService0:0}
+12-03 09:27:51.472  2567  2618 D nativeloader: Load /data/app/~~AVdPXeb1vtsZq1ZGE8GjRQ==/com.android.chrome-TFXEatbT1-yWXSX7ep_u_A==/Chrome.apk!/lib/x86_64/libchromium_android_linker.so using ns clns-8 from class loader (caller=/data/app/~~AVdPXeb1vtsZq1ZGE8GjRQ==/com.android.chrome-TFXEatbT1-yWXSX7ep_u_A==/Chrome.apk): ok
+12-03 09:27:51.715  2621  2621 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-03 09:27:51.935  2583  2583 D Capacitor: Starting BridgeActivity
+12-03 09:27:51.949  2583  2583 D Capacitor: Registering plugin instance: CapacitorCookies
+12-03 09:27:51.950  2583  2583 D Capacitor: Registering plugin instance: WebView
+12-03 09:27:51.951  2583  2583 D Capacitor: Registering plugin instance: CapacitorHttp
+12-03 09:27:51.952  2583  2583 D Capacitor: Registering plugin instance: SystemBars
+12-03 09:27:51.954  2583  2583 D Capacitor: Registering plugin instance: App
+12-03 09:27:51.963  2583  2583 W Capacitor: Unable to read file at path public/plugins
+12-03 09:27:51.968  2583  2583 D Capacitor: Loading app at https://localhost
+12-03 09:27:52.005  2583  2583 D Capacitor: App started
+12-03 09:27:52.042  2583  2583 D Capacitor/AppPlugin: Firing change: true
+12-03 09:27:52.042  2583  2583 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-03 09:27:52.043  2583  2583 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-03 09:27:52.043  2583  2583 D Capacitor: App resumed
+12-03 09:27:52.085  2583  2627 D Capacitor: Handling local request: https://localhost/
+12-03 09:27:52.251  2621  2701 W chromium: [WARNING:runtime_features.cc(694)] SharedStorage for M118+ cannot be enabled in this configuration. Use --enable-features=SharedStorageAPI,SharedStorageAPIM118 in addition.
+12-03 09:27:52.257  2621  2701 W chromium: [WARNING:runtime_features.cc(730)] AttributionReportingCrossAppWeb cannot be enabled in this configuration. Use --enable-features=ConversionMeasurement,AttributionReportingCrossAppWeb in addition.
+12-03 09:27:52.561  2583  2583 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-03 09:27:52.561  2583  2583 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-03 09:27:52.561  2583  2583 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-03 09:27:52.561  2583  2583 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-03 09:27:52.561  2583  2583 E Capacitor/Console: File:  - Line 6 - Msg: Error injecting safe area CSS: TypeError: Cannot read properties of null (reading 'style')
+12-03 09:27:52.576  2621  2701 I chromium: [INFO:viewport_data.cc(133)] E2E_Used ViewportFitCover
+12-03 09:27:52.623  1253  2734 I FontLog : Download failed for https://fonts.gstatic.com/s/a/directory025.pb [ERROR: UNUSED LOG ARGUMENTS] [CONTEXT service_id=132 ]
+12-03 09:27:52.623  1253  1951 W FontLog : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:27:52.633  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:52.633  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:52.633  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:52.634  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:52.639  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:52.639  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:52.641  2583  2630 D Capacitor: Handling local request: https://localhost/fonts/luckiest-guy-latin-400-normal.woff2
+12-03 09:27:52.650  2583  2648 D Capacitor: Handling local request: https://localhost/fonts/nunito-latin-900-normal.woff2
+12-03 09:27:52.651  2583  2648 D Capacitor: Handling local request: https://localhost/fonts/nunito-latin-700-normal.woff2
+12-03 09:27:52.993  2540  2780 W chromium: [1203/092752.993534:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-03 09:27:54.980  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:54.988  2583  2583 I Capacitor/Console: File:  - Line 349 - Msg: [object Object]
+12-03 09:27:54.992  2583  2583 V Capacitor/Plugin: To native (Capacitor plugin): callbackId: 76165732, pluginId: App, methodName: addListener
+12-03 09:27:54.992  2583  2583 V Capacitor: callback: 76165732, pluginId: App, methodName: addListener, methodData: {"eventName":"backButton"}
+12-03 09:27:55.002  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:55.002  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:55.004  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:55.011  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:55.018  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:55.088  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:55.090  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:55.092  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:55.092  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:55.125  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:55.133  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:55.145  2583  2627 D Capacitor: Handling local request: https://localhost/favicon.ico
+12-03 09:27:55.178  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:55.179  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:56.364  1082  1082 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-03 09:27:56.835  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:27:59.782  1253  2230 W HeterodyneSyncer: 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:00.123  1253  2230 E czvx    : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:01.091  1106  1130 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.touch.TouchSensitivitySettingsPreferenceController
+12-03 09:28:01.124  1106  1125 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.touch.TouchSensitivitySettingsPreferenceController
+12-03 09:28:01.215  1106  3118 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.touch.TouchSensitivitySettingsPreferenceController
+12-03 09:28:01.281  1253  2233 W HeterodyneSyncer: 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:01.306  1466  3135 W chromium: [1203/092801.306228:WARNING:url_request_context_config.cc(716)] Unrecognized Cronet experimental option "enable_telemetry" with params "false
+12-03 09:28:01.306  1466  3135 W chromium: 
+12-03 09:28:01.545  1466  1724 D nativeloader: Load /system/lib64/libwebviewchromium_plat_support.so using ns clns-9 from class loader (caller=/data/app/~~xyLonjC7CxXtbJ7yzlPdCw==/com.google.android.webview-qIAaxYdJ8_fBBoc72XsOlA==/WebViewGoogle.apk): ok
+12-03 09:28:01.689  1466  3141 I chromium: [1203/092801.689064:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-03 09:28:01.689  1466  3141 I chromium: [1203/092801.689355:INFO:variations_seed_loader.cc(66)] Failed to open file for reading.: No such file or directory (2)
+12-03 09:28:01.744  1106  1130 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.inputmethod.TouchGesturesButtonPreferenceController
+12-03 09:28:02.165   564   599 I ActivityManager: Start proc 3144:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0i1 for  {com.google.android.googlequicksearchbox/org.chromium.content.app.SandboxedProcessService0:0}
+12-03 09:28:02.251  1106  1130 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.inputmethod.TrackpadTouchGestureSettingsController
+12-03 09:28:02.251  1106  1130 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.inputmethod.TouchGesturesButtonPreferenceController
+12-03 09:28:02.268  1466  3152 W chromium: [WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-03 09:28:02.296  1106  1125 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.inputmethod.TrackpadTouchGestureSettingsController
+12-03 09:28:02.296  1106  1125 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.inputmethod.TouchGesturesButtonPreferenceController
+12-03 09:28:02.389  1106  1130 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.touch.AdaptiveTouchSensitivityPreferenceController
+12-03 09:28:02.389  1106  1130 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.touch.TouchSensitivityPreferenceController
+12-03 09:28:02.402  1106  1125 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.touch.AdaptiveTouchSensitivityPreferenceController
+12-03 09:28:02.402  1106  1125 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.touch.TouchSensitivityPreferenceController
+12-03 09:28:02.600  3144  3144 I cr_WebViewApkApp: Launched version=124.0.6367.219 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-03 09:28:02.752  1106  3118 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.inputmethod.TouchGesturesButtonPreferenceController
+12-03 09:28:02.752  1106  3118 V SettingsSearchProvider: com.android.settings.inputmethod.TrackpadTouchGestureSettings$1@b8ea831 tried to add an empty non-indexable key
+12-03 09:28:03.109  1106  3118 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.inputmethod.TrackpadTouchGestureSettingsController
+12-03 09:28:03.110  1106  3118 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.android.settings.inputmethod.TouchGesturesButtonPreferenceController
+12-03 09:28:03.234  1106  3118 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.touch.AdaptiveTouchSensitivityPreferenceController
+12-03 09:28:03.234  1106  3118 D PrefCtrlListHelper: Could not find Context-only controller for pref: com.google.android.settings.touch.TouchSensitivityPreferenceController
+12-03 09:28:04.798  1253  2233 E czvx    : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:06.574  1253  1951 I FontLog : Download failed for https://fonts.gstatic.com/s/a/directory025.pb [ERROR: UNUSED LOG ARGUMENTS] [CONTEXT service_id=132 ]
+12-03 09:28:06.574  1253  2734 W FontLog : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:06.758  1253  2233 W HeterodyneSyncer: 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:06.762  1253  2233 E czvx    : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:07.215  2621  2701 I chromium: [INFO:audio_latency.cc(179)] audioHardwareBufferSize = 4360
+12-03 09:28:07.451  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:28:07.992  3077  3111 W IndexDataConverter: Skipping index for null-key item IndexData.Builder {title: Touchpad gestures,package: com.android.settings}
+12-03 09:28:08.116  3077  3111 W IndexDataConverter: Skipping index for null-key item IndexData.Builder {title: Touchpad,package: com.android.settings}
+12-03 09:28:09.775  1253  2233 W HeterodyneSyncer: 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:10.258  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:28:10.258  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:28:10.394  1253  2233 E czvx    : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:10.859  1253  2230 W HeterodyneSyncer: 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:11.020  1253  2230 E czvx    : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:11.783  1253  2230 W HeterodyneSyncer: 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:12.038  1253  2230 E czvx    : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:12.419  1253  2233 W HeterodyneSyncer: 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:12.426  1253  2233 E czvx    : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:12.738  1253  2233 W HeterodyneSyncer: 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:12.766  1253  2233 E czvx    : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:13.060  1253  2734 W HeterodyneSyncer: 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:13.104  1253  2734 E czvx    : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):4)
+12-03 09:28:17.472  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:28:21.391  3198  3585 W chromium: [1203/092821.388546:WARNING:dns_config_service_android.cc(81)] Failed to read DnsConfig.
+12-03 09:28:21.404  3198  3586 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@809eb75
+12-03 09:28:21.406  3198  3375 W BugleNetwork: 	at org.chromium.net.impl.CronetBidirectionalStream.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):28)
+12-03 09:28:21.415  3198  3375 W BugleNetwork: 	at org.chromium.net.impl.CronetBidirectionalStream.onError(:com.google.android.gms.dynamite_cronetdynamite@242335041@24.23.35 (190800-0):28)
+12-03 09:28:21.933  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:28:21.935  2583  2583 V Capacitor/AppPlugin: Notifying listeners for event backButton
+12-03 09:28:21.954  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom
+12-03 09:28:21.956  2583  2583 I Capacitor/Console: File:  - Line 333 - Msg: {"canGoBack":false}
+12-03 09:28:24.300  2583  2583 V Capacitor/AppPlugin: Notifying listeners for event pause
+12-03 09:28:24.300  2583  2583 D Capacitor/AppPlugin: No listeners found for event pause
+12-03 09:28:24.300  2583  2583 D Capacitor: App paused
+12-03 09:28:24.300  2583  2583 D Capacitor/AppPlugin: Firing change: true
+12-03 09:28:24.300  2583  2583 V Capacitor/AppPlugin: Notifying listeners for event appStateChange
+12-03 09:28:24.300  2583  2583 D Capacitor/AppPlugin: No listeners found for event appStateChange
+12-03 09:28:24.301  2583  2583 V Capacitor/AppPlugin: Notifying listeners for event resume
+12-03 09:28:24.301  2583  2583 D Capacitor/AppPlugin: No listeners found for event resume
+12-03 09:28:24.301  2583  2583 D Capacitor: App resumed
+12-03 09:28:28.372  2621  2701 I chromium: [INFO:document_style_environment_variables.cc(104)] E2E_Used SafeAreaInsetBottom

@@ -1,0 +1,1 @@
+  mCurrentFocus=Window{935093f u0 app.grane.quackpocalypse/app.grane.quackpocalypse.MainActivity}
