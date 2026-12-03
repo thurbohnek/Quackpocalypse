@@ -7300,7 +7300,9 @@ window.addEventListener('resize', resize);
 
 // button wiring
 function on(id, fn){ $(id).addEventListener('click', ev => { Snd.init(); Snd.play('click'); fn(ev); }); }
-on('bPlay', openStages);
+// Fresh players (only stage 1, one duck, normal water) have nothing to choose yet: Play starts the run straight away.
+function onlyDefaults(){ let n = 0; for (const k in SAVE.ducks) if (SAVE.ducks[k]) n++; return (SAVE.stageMax | 0) === 0 && n <= 1 && (SAVE.maxHeat | 0) === 0; }
+on('bPlay', () => { if (onlyDefaults()){ SAVE.stage = 0; startRun(); } else openStages(); });
 on('bDucks', () => openDucks('title'));
 on('bArmory', openArmory);
 on('bArmoryBack', goTitle);
