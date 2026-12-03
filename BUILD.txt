@@ -1,0 +1,4 @@
+run 47075552235
+versionCode 4
+versionName 1.0.2
+commit d8c5c4ed06ef93638a022824b07dbed2d72f08bc
