@@ -35,5 +35,14 @@
     "buildCmd": "node app/build-page.mjs",
     "page": "app/dist/index.html"
   },
-  "iconBackground": "#25377F"
+  "iconBackground": "#25377F",
+  "admob": {
+    "test": false,
+    "iosAppId": "ca-app-pub-8561246068204270~2952947766",
+    "androidAppId": "ca-app-pub-8561246068204270~2102900526",
+    "rewardedIos": "ca-app-pub-8561246068204270/1639866090",
+    "rewardedAndroid": "ca-app-pub-8561246068204270/8939771615",
+    "interstitialIos": "",
+    "interstitialAndroid": ""
+  }
 }
