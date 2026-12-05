@@ -429,7 +429,7 @@ h1,h2,h3{margin:0}
       <div class="panel">
         <div class="setlist" id="setList"></div>
         <div style="margin-top:16px;text-align:center"><button class="btn pink small" id="bReset">Reset progress</button></div>
-        <p class="muted" style="text-align:center;margin:14px 0 0">Move: your chosen touch controls, WASD or arrow keys. Pause: Esc or P. Pick cards: 1, 2, 3. Reroll: R.</p>
+        <p class="muted kbnote" style="text-align:center;margin:14px 0 0">Move: your chosen touch controls, WASD or arrow keys. Pause: Esc or P. Pick cards: 1, 2, 3. Reroll: R.</p>
       </div>
     </div>
   </div>
@@ -5372,7 +5372,7 @@ function openLevelUp(){
     Snd.play('chip'); rewardText('+15 chips');
     return;
   }
-  state = 'level'; releaseInput();
+  state = 'level'; releaseInput(); $('hint').classList.remove('show'); hintTimer = 0;
   run.pendingLv--;
   Snd.play('level');
   curOpts = opts;
@@ -6838,7 +6838,7 @@ function pauseGame(){
 }
 function resumeGame(){ if (state !== 'pause') return; hide('scrPause'); state = 'play'; startCountdown(); lastT = 0; Snd.resume(); Snd.duck(false); input.tilt.cal = true; }
 
-function endRun(won){
+function endRun(won, left){
   if (run.over) return;
   run.over = true; state = 'end'; releaseInput(); run.endClock = clock; Snd.duck(false);
   if (won) Snd.play('fanfare');
@@ -6896,8 +6896,9 @@ function endRun(won){
   $('hud').classList.add('hidden'); $('hint').classList.remove('show'); $('banner').classList.remove('show');
   $('scrEnd').classList.toggle('party', !!(won && run.trueWin));
   $('endStage').textContent = 'Stage ' + (ST.idx + 1) + ' · ' + ST.name;
-  $('endTitle').textContent = won ? (run.trueWin ? 'Grime-Free Forever!' : 'Squeaky Clean!') : 'Popped!';
+  $('endTitle').textContent = won ? (run.trueWin ? 'Grime-Free Forever!' : 'Squeaky Clean!') : left ? 'Run Ended' : 'Popped!';
   $('endSub').textContent = won ? (run.trueWin ? 'You shut down the Grime Machine. Every tub, sink and pond is sparkling!' : 'You defeated ' + ename(ST.final).replace(/^The /, 'the ') + '!')
+    : left ? 'You left the tub early. The chips you earned are yours to keep.'
     : pick(['The grime got you this time.', 'What a splash! Try again?', 'So close to clean!', 'The ' + ST.name.replace(/^The /, '').toLowerCase() + ' needs you, little duck.']);
   const nb = $('bNext'); const showNext = won && nextSt && SAVE.stageMax >= nextSt.idx; nb.classList.toggle('hidden', !showNext);
   if (showNext) nb.textContent = 'Next: ' + nextSt.name;
@@ -7082,6 +7083,8 @@ function renderShop(){
     d.appendChild(b); g.appendChild(d);
   }
 }
+const TOUCH_ONLY = (() => { try { return matchMedia('(hover: none) and (pointer: coarse)').matches; } catch (e) { return false; } })();
+if (TOUCH_ONLY) document.querySelectorAll('.kbnote').forEach(e => e.style.display = 'none');
 const SETTINGS = [
   ['sound', 'Sound effects', 'Squeaks, pops and splashes'],
   ['music', 'Music', 'Gentle bathtub tunes'],
@@ -7176,6 +7179,7 @@ function renderSettings(box, compact){
     r.appendChild(sg); box.appendChild(r);
   }
   for (const [k, label, sub] of SETTINGS){
+    if (k === 'follow' && TOUCH_ONLY) continue;
     if (compact && (k === 'follow' || k === 'nums')) continue;
     const r = document.createElement('div'); r.className = 'setrow';
     const l = document.createElement('div'); l.className = 'lbl'; l.textContent = label;
@@ -7321,7 +7325,7 @@ on('heatDown', () => { SAVE.heat = Math.max(0, SAVE.heat - 1); persist(); render
 on('heatUp', () => { SAVE.heat = Math.min(SAVE.maxHeat, SAVE.heat + 1); persist(); renderDucks(); });
 on('pauseBtn', pauseGame);
 on('bResume', resumeGame);
-on('bQuit', () => askConfirm('Leave this run? You still keep the chips you earned.', () => { hide('scrPause'); endRun(false); }));
+on('bQuit', () => askConfirm('Leave this run? You still keep the chips you earned.', () => { hide('scrPause'); endRun(false, true); }));
 on('bReroll', reroll);
 on('bChestOk', closeChest);
 on('bAgain', startRun);
