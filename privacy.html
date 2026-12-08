@@ -6,6 +6,7 @@ body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;max-width:760px;m
 h1{color:var(--accent);line-height:1.2;margin:8px 0 4px}h2{margin:32px 0 8px;font-size:1.2rem}
 a{color:var(--accent)}p,li{color:var(--soft)}b,strong{color:var(--ink)}
 .box{background:var(--chip);border-radius:14px;padding:14px 18px;margin:16px 0}small{color:var(--soft)}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid rgba(127,127,127,.35)}
 </style></head><body>
 <h1>Privacy Policy – Quackpocalypse</h1>
 <p><small>Last updated: December 8, 2026 · Applies to the Quackpocalypse app on Google Play, the Quackpocalypse app on the App Store and the game's web page (which only links to the app stores)</small></p>
@@ -18,7 +19,7 @@ a{color:var(--accent)}p,li{color:var(--soft)}b,strong{color:var(--ink)}
 <p>The game saves your progress (rubber chips, upgrades, unlocked ducks and weapons, records, stats and settings) on your device. A backup copy is sent to our database provider Supabase in the EU (Stockholm, Sweden), linked only to your anonymous account (see 6), when your progress changes and when the game goes to the background. <b>Settings → Backup and restore code</b> shows a restore code you can use to move your progress to a new phone. Purchases are not part of the backup; they come back through <b>Restore purchases</b>. <b>Settings → Reset progress</b> starts a new save; write to us to have the backup deleted.</p>
 
 <h2>3. Anonymous play statistics</h2>
-<p>When stats are on, the game sends short messages while you play. They are linked to a random code that the game creates on your device the first time it starts. The code is not connected to your name, your phone number or your Google or Apple account.</p>
+<p>The game asks you once, after you have played for a little while, whether you want to share anonymous play stats. Nothing is sent, and no player code is created, unless you say <b>Yes</b>. Saying no changes nothing else in the game. If you say yes, the game sends short messages while you play. They are linked to a random code that the game then creates on your device. The code is not connected to your name, your phone number or your Google or Apple account.</p>
 <ul>
   <li><b>Random player code and session code</b> – to count players and sessions without knowing who you are.</li>
   <li><b>Gameplay</b> – stage, duck, how long a run lasted, level reached, bosses beaten, win or loss, water temperature, unlocks, play time, whether a reward video was watched – to balance the game.</li>
@@ -46,10 +47,21 @@ a{color:var(--accent)}p,li{color:var(--soft)}b,strong{color:var(--ink)}
 <h2>7. App stores and the web page</h2>
 <p>Google Play and the App Store handle the download of the apps under their own privacy policies. If you have allowed it on your device, Google or Apple may share anonymous crash reports and usage numbers with us. The game's web page is hosted by GitHub Pages (GitHub Inc.), which receives your IP address to deliver the page.</p>
 
+<h2>Legal basis, who receives data and how long it is kept</h2>
+<div class="wrap"><table>
+<tr><th>What</th><th>Legal basis (GDPR)</th><th>Who receives it</th><th>How long</th></tr>
+<tr><td>Anonymous account, progress backup and restore code</td><td>To provide the game you asked for (art. 6(1)(b))</td><td>Supabase (EU, Stockholm)</td><td>Deleted after 24 months without use, or when you ask</td></tr>
+<tr><td>Anonymous play statistics and error reports</td><td>Your consent (art. 6(1)(a)) – only if you say yes</td><td>Supabase (EU, Stockholm)</td><td>At most 24 months</td></tr>
+<tr><td>Feedback you send</td><td>Your consent, given by sending it (art. 6(1)(a))</td><td>Supabase (EU, Stockholm)</td><td>At most 24 months</td></tr>
+<tr><td>Purchases</td><td>To give you what you bought (art. 6(1)(b)) and to keep accounts (art. 6(1)(c))</td><td>Apple or Google (payment), RevenueCat (purchase check), Supabase (purchase record)</td><td>As long as the purchase must be restorable and as the accounting rules require</td></tr>
+<tr><td>Ads (apps only)</td><td>Your choice in Google's consent form (art. 6(1)(a)); without consent only limited, non-personalised ads are shown</td><td>Google AdMob (Google Ireland Ltd. / Google LLC) and its ad partner Unity Ads (Unity Technologies)</td><td>Under Google's and Unity's own rules</td></tr>
+</table></div>
+<p><b>Transfers outside the EU/EEA:</b> Google, Unity and RevenueCat (and Supabase's support staff) may process data in the USA. They do this under the EU–US Data Privacy Framework and/or the European Commission's Standard Contractual Clauses. We do not sell your data and we do not use it for anything other than what is described here.</p>
 <h2>8. Children</h2>
 <p>Quackpocalypse is not directed at children under 13 and does not knowingly collect personal information from them. Players the stores tell us are under 18 only get non-personalised ads.</p>
 
 <h2>9. Your rights</h2>
+<p><b>Your rights under the GDPR:</b> you can ask for access to, correction, deletion or a copy of the data about you, ask us to restrict or stop using it, and withdraw your consent at any time (for play statistics in the game menu, for ads under <b>Privacy choices</b>). Because the data is linked only to random codes, tell us your restore code (shown under <b>Backup &amp; restore code</b>, where the game has it) so we can find it; e-mail <a href="mailto:studio@grane.app">studio@grane.app</a> and we answer within one month. You can also complain to the data protection authority in the country where you live.</p>
 <p>You can turn off the statistics in the game, change your ad choices in <b>Settings → Privacy choices</b>, and delete your progress with Reset progress or by uninstalling. To have the backup, statistics, feedback or purchase records linked to your codes deleted, email <a href="mailto:studio@grane.app">studio@grane.app</a>. You can also complain to the data protection authority where you live.</p>
 
 <h2>10. Changes</h2>
