@@ -34,6 +34,15 @@ console.log('www/index.html ready (' + s.length + ' bytes, local fonts, app shel
 NODE
 cp native/icon-512.png www/icon-512.png
 
+# 1b. Optional native plugins (workflow inputs purchases / ads): RevenueCat and AdMob (+ Unity mediation).
+#     The kit runtime in index.html finds them; everything stays off until studio_flags store_*/ads_* are on.
+if [ -n "${WITH_PURCHASES:-}" ]; then echo "::notice::With purchases (RevenueCat)"; npm install --no-audit --no-fund @revenuecat/purchases-capacitor; fi
+if [ -n "${WITH_ADS:-}" ]; then
+  ADMOB_ANDROID_APP_ID=$(node -e 'console.log((require("../studio.config.json").admob||{}).androidAppId||"")'); export ADMOB_ANDROID_APP_ID
+  [ -n "$ADMOB_ANDROID_APP_ID" ] || { echo "WITH_ADS needs admob.androidAppId in studio.config.json" >&2; exit 1; }
+  echo "::notice::With AdMob ($ADMOB_ANDROID_APP_ID)"; npm install --no-audit --no-fund @capacitor-community/admob@^8
+fi
+
 # 2. Fresh native project.
 rm -rf android
 npx cap add android
@@ -52,6 +61,16 @@ sed -i -E 's#(<activity[^>]*android:name="\.MainActivity")#\1 android:screenOrie
 grep -q "android.permission.VIBRATE" $MAIN/AndroidManifest.xml || \
   sed -i -E 's#(<application)#<uses-permission android:name="android.permission.VIBRATE" />\n    \1#' $MAIN/AndroidManifest.xml
 grep -n "MainActivity\|uses-permission" $MAIN/AndroidManifest.xml
+
+# 4c. AdMob app id, advertising id permission and Unity Ads mediation adapter.
+if [ -n "${WITH_ADS:-}" ]; then
+  perl -0pi -e 's#(\n\s*<activity)#\n        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="$ENV{ADMOB_ANDROID_APP_ID}"/>$1#' $MAIN/AndroidManifest.xml
+  grep -q "com.google.android.gms.permission.AD_ID" $MAIN/AndroidManifest.xml || sed -i -E 's#(<application)#<uses-permission android:name="com.google.android.gms.permission.AD_ID" />\n    \1#' $MAIN/AndroidManifest.xml
+  UNITY_ADAPTER="${UNITY_ADAPTER:-4.+}"; export UNITY_ADAPTER
+  perl -0pi -e 's#(\ndependencies \{)#$1\n    implementation "com.google.ads.mediation:unity:$ENV{UNITY_ADAPTER}"#' $APP/build.gradle
+  echo "::notice::With Unity Ads mediation adapter ($UNITY_ADAPTER)"
+  grep -n "APPLICATION_ID\|AD_ID" $MAIN/AndroidManifest.xml
+fi
 
 # 5. Full screen activity, icons, splash.
 cp native/MainActivity.java $MAIN/java/app/grane/quackpocalypse/MainActivity.java

@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <!--studio-kit:start--><meta name="studio-game" content="quackpocalypse">
-<meta name="studio-version" content="1.0.3">
+<meta name="studio-version" content="1.0.6">
 <meta name="studio-native" content="">
 <meta name="studio-kit" content="1.3.6"><!--studio-kit:end-->
 <meta charset="utf-8">
@@ -478,6 +478,7 @@ h1,h2,h3{margin:0}
       <div class="endsub" id="endSub"></div>
       <div class="panel">
         <div class="sumgrid" id="sumGrid"></div>
+        <button class="btn pink hidden" id="bAdDouble" style="width:100%;margin:8px 0 4px">▶ Watch a video: double your chips</button>
         <div id="medalBox" class="medalbox hidden"></div>
         <div id="bonusList" class="bonuslist hidden"></div>
         <div id="unlockNotes"></div>
@@ -493,6 +494,12 @@ h1,h2,h3{margin:0}
     </div>
   </div>
 
+  <div id="reviveAsk" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="reviveText">
+    <div class="panel">
+      <p id="reviveText"><b>Popped!</b><br>Watch a short video to pop back up and keep this run going?</p>
+      <div class="row2"><button class="btn" id="reviveYes">▶ Keep going</button><button class="btn alt" id="reviveNo">No thanks</button></div>
+    </div>
+  </div>
   <div id="confirm" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirmText">
     <div class="panel">
       <p id="confirmText">Are you sure?</p>
@@ -500,7 +507,7 @@ h1,h2,h3{margin:0}
     </div>
   </div>
 </div>
-<!--studio-kit:start--><script data-studio-kit>window.STUDIO_CONFIG={"id":"quackpocalypse","name":"Quackpocalypse","fullName":"Quackpocalypse: Duck Survivor","storagePrefix":"duckDefense.","version":"1.0.3","webPlay":false,"background":"#5cc4d6","intro":true,"modules":["intro","stats"],"ios":{"bundleId":"app.grane.quackpocalypse","appStoreId":"6840620999","deviceFamily":"1","phoneOrientations":["Portrait"]},"android":{"package":"app.grane.quackpocalypse","playLive":false,"orientation":"portrait"},"supabase":{"url":"https://aagsijugicoyvrjpbwfk.supabase.co","key":"sb_publishable_Kzy-J-6VZMON4a6B-4IOqA_ENuDzXmj"},"app":{"buildCmd":"node app/build-page.mjs","page":"app/dist/index.html"},"iconBackground":"#25377F","admob":{"test":false,"iosAppId":"ca-app-pub-8561246068204270~2952947766","androidAppId":"ca-app-pub-8561246068204270~2102900526","rewardedIos":"ca-app-pub-8561246068204270/1639866090","rewardedAndroid":"ca-app-pub-8561246068204270/8939771615","interstitialIos":"ca-app-pub-8561246068204270/4570185725","interstitialAndroid":"ca-app-pub-8561246068204270/3257104059"},"revenuecat":{"ios":"appl_CAgoLcFODLbgEcjpxvWYMaGIdTl","android":"goog_NbOdZgOxaOOVqMFkdmTtpCfdorh"}};
+<!--studio-kit:start--><script data-studio-kit>window.STUDIO_CONFIG={"id":"quackpocalypse","name":"Quackpocalypse","fullName":"Quackpocalypse: Duck Survivor","storagePrefix":"duckDefense.","version":"1.0.6","webPlay":false,"background":"#5cc4d6","intro":true,"modules":["intro","stats","cloud","cloud-ui","flags","age","ads","iap"],"products":{"consumable":[],"oneTime":["quack_chips2x"]},"ios":{"bundleId":"app.grane.quackpocalypse","appStoreId":"6840620999","deviceFamily":"1","phoneOrientations":["Portrait"]},"android":{"package":"app.grane.quackpocalypse","playLive":false,"orientation":"portrait"},"supabase":{"url":"https://aagsijugicoyvrjpbwfk.supabase.co","key":"sb_publishable_Kzy-J-6VZMON4a6B-4IOqA_ENuDzXmj"},"app":{"buildCmd":"node app/build-page.mjs","page":"app/dist/index.html"},"iconBackground":"#25377F","admob":{"test":false,"iosAppId":"ca-app-pub-8561246068204270~2952947766","androidAppId":"ca-app-pub-8561246068204270~2102900526","rewardedIos":"ca-app-pub-8561246068204270/1639866090","rewardedAndroid":"ca-app-pub-8561246068204270/8939771615","interstitialIos":"ca-app-pub-8561246068204270/4570185725","interstitialAndroid":"ca-app-pub-8561246068204270/3257104059"},"revenuecat":{"ios":"appl_CAgoLcFODLbgEcjpxvWYMaGIdTl","android":"goog_NbOdZgOxaOOVqMFkdmTtpCfdorh"}};
 /* ===== Studio.grane kit: core =====
    One global, `Studio`, shared by every Studio.grane game. The build (build/studio-build.mjs) puts
    window.STUDIO_CONFIG (from studio.config.json) in front of these files.
@@ -736,6 +743,134 @@ h1,h2,h3{margin:0}
   S.introBack=()=>{if(I.active){I.end();return true;}return false;};
 })();
 
+/* ===== Studio kit: player account and cloud save (Supabase) =====
+   From Stable (1040-supabase-backend.js), made game-neutral. Every player gets an anonymous Supabase login.
+   - Studio.cloud.rest / rpc talk to the database with that login.
+   - The game's saved data (every localStorage key with the game's prefix, except the kit's own) is copied to the
+     table studio_saves on the server: when real progress changed (at most every 5 minutes) and every time the
+     app goes to the background. Each save has a 12-character restore code that moves the progress to a new phone.
+   Lessons from Stable, kept here:
+   - the session promise waits one tick before its finally, or a still-valid token was never renewed (Nov 10);
+   - two refreshes at the same time: use the token the other one got (Oct 24);
+   - a deleted account (foreign-key error 409) starts a fresh anonymous player once (Oct 12);
+   - a hanging request (network switch, background) times out instead of blocking the session. */
+(function(){
+  const S=window.Studio,cfg=S.cfg.supabase||{};
+  const K='kit.session';
+  const C=S.cloud={on:false,s:null,busy:null,code:null,last:null,lastCore:null};
+  C.on=(()=>{try{
+    if(S.demo||!cfg.url||!cfg.key)return false;
+    if(window.claude&&typeof window.claude.use==='function')return false;
+    if(/claude/i.test(location.hostname))return false;
+    if(S.store.get('kit.offline','')==='1')return false;
+    return location.protocol==='https:'||location.protocol==='capacitor:'||(S.native&&location.protocol==='http:');
+  }catch(e){return false;}})();
+
+  C.loadS=()=>S.store.json(K,null);
+  C.keepS=j=>{C.s={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(+j.expires_in||3600)*1000,uid:j.user&&j.user.id||(C.s&&C.s.uid)};S.store.setJson(K,C.s);};
+  C.auth=async function(path,body){
+    const r=await fetch(cfg.url+'/auth/v1/'+path,{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify(body),signal:S.signal(12000)});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.msg||j.error_description||j.message||'auth '+r.status),{status:r.status});return j;};
+  const fresh=x=>x&&x.at&&x.exp-Date.now()>60e3;
+  const fatal=e=>e.status&&e.status<500&&e.status!==429;   /* a dead refresh token (not a network problem) */
+  C.session=function(){
+    if(fresh(C.s))return Promise.resolve(C.s);
+    if(C.busy)return C.busy;
+    C.busy=(async()=>{await 0;try{
+      if(C.beforeAuth)try{await C.beforeAuth;}catch(e){}
+      const old=C.s||C.loadS();
+      if(fresh(old)){C.s=old;return old;}
+      if(old&&old.rt){try{C.keepS(await C.auth('token?grant_type=refresh_token',{refresh_token:old.rt}));return C.s;}
+        catch(e){if(!fatal(e))throw e;
+          const now=C.loadS();if(now&&now.rt!==old.rt&&fresh(now)){C.s=now;return now;}
+          await S.sleep(1500);
+          const again=C.loadS()||old;if(again.rt!==old.rt&&fresh(again)){C.s=again;return again;}
+          try{C.keepS(await C.auth('token?grant_type=refresh_token',{refresh_token:again.rt||old.rt}));return C.s;}
+          catch(e2){if(!fatal(e2))throw e2;}}}
+      C.keepS(await C.auth('signup',{data:{game:S.cfg.id||''}}));S.emit('newPlayer');return C.s;
+    }finally{C.busy=null;}})();
+    return C.busy;};
+  C.uid=()=>C.s&&C.s.uid||null;
+
+  C.rest=async function(path,o){o=o||{};const s=await C.session();
+    const h={apikey:cfg.key,Authorization:'Bearer '+s.at,'Content-Type':'application/json'};if(o.prefer)h.Prefer=o.prefer;
+    const r=await fetch(cfg.url+'/rest/v1/'+path,{method:o.method||'GET',headers:h,body:o.body!==undefined?JSON.stringify(o.body):undefined,keepalive:!!o.keepalive,signal:o.keepalive?undefined:S.signal(15000)});
+    if(r.status===401&&!o.retry){if(C.s&&C.s.at===s.at){C.s.exp=0;S.store.setJson(K,C.s);}return C.rest(path,Object.assign({},o,{retry:1}));}
+    if(!r.ok){const t=await r.text().catch(()=>'');
+      if(r.status===409&&/23503|foreign key/i.test(t)&&!o.fresh){C.s=null;C.busy=null;S.store.set(K,null);return C.rest(path,Object.assign({},o,{retry:1,fresh:1}));}
+      throw Object.assign(new Error(t||'rest '+r.status),{status:r.status});}
+    const t=await r.text();return t?JSON.parse(t):null;};
+  C.rpc=(fn,args,o)=>C.rest('rpc/'+fn,Object.assign({method:'POST',body:Object.assign({p_game:S.cfg.id||''},args||{})},o||{}));
+  /* the edge functions (e.g. studio-iap-grant) */
+  C.fn=async function(name,body,ms){const s=await C.session();
+    const r=await fetch(cfg.url+'/functions/v1/'+name,{method:'POST',headers:{apikey:cfg.key,Authorization:'Bearer '+s.at,'Content-Type':'application/json'},body:JSON.stringify(Object.assign({game:S.cfg.id||''},body||{})),signal:S.signal(ms||25000)});
+    const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error((j.error||name+' '+r.status)+(j.why?' '+j.why:'')),{status:r.status});return j;};
+
+  /* ---- cloud save ---- */
+  const skip=k=>S.KIT_KEYS.some(x=>k===S.prefix+x)||(S.cloud.skip||[]).some(x=>k===S.prefix+x);
+  C.skip=[];   /* the game may add its own keys that must stay on the phone, e.g. Studio.cloud.skip.push('zoom') */
+  C.snapshot=function(){const d={};S.store.keys().filter(k=>!skip(k)).sort().forEach(k=>{try{d[k]=localStorage.getItem(k);}catch(e){}});return d;};
+  /* the part that ticks all the time (play-time counters) can be left out of "has anything changed" */
+  C.noisy=[];
+  const core=d=>{const c=Object.assign({},d);C.noisy.forEach(k=>delete c[S.prefix+k]);return JSON.stringify(c);};
+  C.sync=async function(keepalive){
+    if(!C.on)return false;
+    try{const d=C.snapshot(),str=JSON.stringify(d);
+      if(str===C.last||str.length>500000||!Object.keys(d).length)return false;
+      const s=await C.session();
+      const r=await C.rest('studio_saves?on_conflict=game,user_id&select=restore_code',{method:'POST',prefer:'resolution=merge-duplicates,return=representation',keepalive:!!keepalive,
+        body:{game:S.cfg.id,user_id:s.uid,data:d,updated_at:new Date().toISOString()}});
+      C.last=str;C.lastCore=core(d);if(r&&r[0]&&r[0].restore_code)C.code=r[0].restore_code;
+      S.emit('saved');return true;
+    }catch(e){S.log('sync',e&&e.message);return false;}};
+  C.fmt=c=>String(c||'').toUpperCase().replace(/[^0-9A-F]/g,'').replace(/(.{4})(?=.)/g,'$1-');
+  C.restoreCode=async function(){
+    if(!C.on)return null;
+    try{C.last=null;await C.sync();
+      if(!C.code){const r=await C.rest('studio_saves?select=restore_code&game=eq.'+encodeURIComponent(S.cfg.id)+'&user_id=eq.'+encodeURIComponent((await C.session()).uid));if(r&&r[0])C.code=r[0].restore_code;}
+    }catch(e){}
+    return C.code?C.fmt(C.code):null;};
+  /* replaces the progress on this phone with the save behind the code; reloads the page.
+     Answers 'ok' | 'bad-code' | 'same' | 'not-found' | 'offline' */
+  C.restore=async function(code){
+    code=String(code||'').replace(/[^0-9A-F]/gi,'').toUpperCase();
+    if(code.length!==12)return 'bad-code';
+    if(C.code&&code===String(C.code).toUpperCase())return 'same';
+    try{const d=await C.rpc('studio_restore',{p_code:code});
+      if(!d||typeof d!=='object'||!Object.keys(d).length)return 'not-found';
+      S.store.keys().filter(k=>!skip(k)).forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+      Object.keys(d).forEach(k=>{if(k.indexOf(S.prefix)===0&&!skip(k)&&typeof d[k]==='string'){try{localStorage.setItem(k,d[k]);}catch(e){}}});
+      C.last=null;S.emit('restored');setTimeout(()=>{try{S.intro&&S.intro.skipNext();}catch(e){}location.reload();},900);return 'ok';
+    }catch(e){return 'offline';}};
+  /* GDPR: delete everything this player has on the server, then start fresh on this phone */
+  C.deleteMyData=async function(){try{await C.rpc('studio_delete_my_data',{});}catch(e){return false;}
+    S.store.set(K,null);C.s=null;return true;};
+
+  if(C.on){
+    setTimeout(()=>{C.session().then(s=>{S.emit('online',s.uid);setTimeout(()=>C.sync(),8000);}).catch(e=>S.log('login',e&&e.message));},300);
+    setInterval(()=>{try{if(!document.hidden&&core(C.snapshot())!==C.lastCore)C.sync();}catch(e){}},300000);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)C.sync(true);});
+  }
+})();
+
+/* ===== Studio kit: switches on the server (from Stable's game_flags) =====
+   Table studio_flags (game, key, on_at). A switch is on when on_at <= now(); admins (studio_admins) see every
+   switch as on, so purchases and ads can be tested before they are on for everyone.
+   Kit switches: store_ios, store_android, ads_ios, ads_android. The game may add its own (Studio.flag('event_x')).
+   The last answer is kept on the phone, so switches also work for a while offline. */
+(function(){
+  const S=window.Studio,C=S.cloud;
+  const F=S.flags={list:S.store.json('kit.flags',{l:[]}).l||[],loaded:false};
+  S.flag=k=>F.list.includes(k);
+  F.load=async function(){
+    if(!C.on)return F.list;
+    try{const f=await C.rpc('studio_my_flags',{});F.list=Array.isArray(f)?f.map(String):[];F.loaded=true;
+      S.store.setJson('kit.flags',{l:F.list,at:Date.now()});S.emit('flags',F.list);}catch(e){S.log('flags',e&&e.message);}
+    return F.list;};
+  if(C.on){S.on('online',()=>F.load());
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!F.loaded)setTimeout(F.load,2000);});}
+})();
+
 /* ===== Studio.grane kit: anonymous play stats + feedback =====
    Shared table studio_events in the Studio.grane Supabase project (cfg.supabase, insert only, nobody can read it through
    the API; rows older than 24 months are deleted by the cron studio-events-cleanup). Same rows as Dirtshot v296:
@@ -833,6 +968,222 @@ h1,h2,h3{margin:0}
       push('feedback',Object.assign({text:t.slice(0,2000),screen:innerWidth+'x'+innerHeight,play:Math.round(vis)},info()),true);flush();close();S.toast(TX.thanks,2600);};
     if(wasPlaying)S.hook('pause');document.body.appendChild(w);setTimeout(()=>{try{ta.focus();}catch(e){}},50);
   };
+})();
+
+/* ===== Studio kit: age signals from the stores (from Stable 2065, Nov 26) =====
+   Required from January 2027 for users in California, Brazil and several US states (Google e-mail 26.11).
+   Plugin @capawesome/capacitor-age-signals (Apache-2.0): Play Age Signals API on Android, DeclaredAgeRange on
+   iPhone (iOS 26+, entitlement com.apple.developer.declared-age-range, added by apps/ios/scripts/prepare.sh).
+   The store is only asked where a law requires it (getRegulatoryRequirements), so nobody else gets a question.
+   Studio.age() -> {minor:true|false|null, under13:bool, src}. null = unknown (no law here, web, older app).
+   The ads module uses it: under 18 or not confirmed = non-personalised ads only, no consent form, no ATT question. */
+(function(){
+  const S=window.Studio;
+  S.age=function(){
+    if(S.age.p)return S.age.p;
+    const done=v=>{S.store.setJson('kit.age',{m:v.minor,u:v.under13,at:Date.now(),src:v.src||''});return v;};
+    S.age.p=(async()=>{
+      const c=S.store.json('kit.age',null);
+      if(c&&Date.now()-c.at<24*3600e3&&c.m!==null)return {minor:c.m,under13:!!c.u,src:'cache'};
+      const G=S.plugin('AgeSignals');
+      if(!G)return {minor:null,under13:false,src:'none'};
+      try{const a=await G.isAvailable();if(!a||!a.available)return {minor:null,under13:false,src:'na'};}catch(e){return {minor:null,under13:false,src:'na'};}
+      let required=null;
+      try{const r=await G.getRegulatoryRequirements();required=!!(r&&r.ageAssuranceRequired);}catch(e){required=null;}
+      if(required!==true)return done({minor:null,under13:false,src:required===false?'not-required':'unknown'});
+      try{const r=await G.requestAgeRange({ageGates:[13,16,18]});
+        if(r&&r.status==='SHARED'&&r.ageRange){const lo=r.ageRange.lowerBound,hi=r.ageRange.upperBound;
+          return done({minor:!(typeof lo==='number'&&lo>=18),under13:typeof hi==='number'&&hi<13,src:'store'});}
+        return done({minor:true,under13:false,src:'unverified:'+(r&&r.status||'')});
+      }catch(e){return {minor:true,under13:false,src:'error'};}
+    })();
+    return S.age.p;};
+  try{if(S.plugin('AgeSignals'))setTimeout(()=>{S.age().catch(()=>{});},300);}catch(e){}
+})();
+
+/* ===== Studio kit: ads (AdMob in the iPhone and Android apps) — from Stable 1770 =====
+   Off until the server switch ads_ios / ads_android is on (admins always see it on) and the app build has the
+   AdMob plugin (apps/ios|android/scripts/prepare.sh with WITH_ADS=1). On the web there are no ads.
+   Studio.ads.ready()          true when ads can be shown
+   Studio.ads.rewarded()       -> true when the player watched to the end (give the reward then)
+   Studio.ads.interstitial()   between rounds only; skipped if not loaded within 3 s, never during a round
+   Studio.ads.moment(kind)     (kit 1.3) the ONLY way games should show interstitials: call it on a good moment
+                               ('win', 'goal', 'record', 'unlock' …) after the win screen is up. It shows an ad only
+                               when the player is hooked and it is not too soon (admob.policy in studio.config.json,
+                               defaults: 20 min played in total, 2nd session or later, not in the first 3 min of a
+                               session, at least 4 min between ads). kind 'loss' never shows anything: after a loss
+                               only offer a rewarded video (revive, double reward). Resolves when done (true = shown).
+   Studio.ads.privacy()        Google's "privacy choices" form (EU/UK players must be able to change consent)
+   Studio.ads.askTracking()    Apple's tracking question; call it after the first finished round (not at start)
+   Lessons from Stable: content rating 'General' (no alcohol/gambling ads); developer phones get Google test ads
+   (Studio.dev(true)) so the developer never taps a real ad; after every full-screen ad on iPhone the game's
+   AudioContext must be rebuilt (hook audioReset) or the sound stays silent; an interstitial never waits long
+   and never shows in the middle of a round. Under 18 (Studio.age): non-personalised ads only, no consent form,
+   no tracking question. Set admob.test=false before release (tools/check-release.mjs stops the build otherwise). */
+(function(){
+  const S=window.Studio,A0=S.cfg.admob||{};
+  const ADS=S.ads={impl:null,why:'not started'};
+  const unit=t=>S.ios?A0[t+'Ios']:A0[t+'Android'];
+  async function setup(){
+    const A=S.plugin('AdMob');
+    if(!(S.ios||S.android)){ADS.why='web';return null;}
+    if(!A){ADS.why='no AdMob plugin in this app build';return null;}
+    if(!S.flag(S.ios?'ads_ios':'ads_android')){ADS.why='switch off';return null;}
+    const RW=unit('rewarded'),IN=unit('interstitial');
+    if(!RW&&!IN){ADS.why='no ad unit ids in studio.config.json';return null;}
+    const TEST=!!A0.test||S.isDev();
+    let AGE={minor:null,under13:false};
+    try{AGE=await S.timeout(S.age(),2500,AGE)||AGE;}catch(e){}
+    const MINOR=AGE.minor===true;
+    await A.initialize(Object.assign({initializeForTesting:TEST,maxAdContentRating:'General'},
+      MINOR?{tagForUnderAgeOfConsent:true,tagForChildDirectedTreatment:!!AGE.under13}:{}));
+    if(!MINOR)try{const c=await A.requestConsentInfo();if(c&&c.isConsentFormAvailable&&c.status==='REQUIRED')await A.showConsentForm();}catch(e){}
+    let asked=!S.ios||MINOR;
+    const askTracking=async()=>{if(asked)return;asked=true;try{const t=await A.trackingAuthorizationStatus();if(t&&t.status==='notDetermined')await A.requestTrackingAuthorization();}catch(e){}};
+    const pause=()=>{const was=!!S.hook('isPlaying');if(was)S.hook('pause');return was;};
+    const after=was=>{try{S.hook('audioReset');}catch(e){}S.emit('adClosed');if(was)S.hook('resume');};
+    ADS.why='ok';
+    return{
+      askTracking,
+      async privacy(){try{await A.showPrivacyOptionsForm();}catch(e){S.toast('Your ad choices cannot be changed right now. Try again later.',2400);}},
+      async rewarded(){if(!RW)return false;await askTracking();const was=pause();
+        try{await A.prepareRewardVideoAd({adId:RW,isTesting:TEST,npa:MINOR});const r=await A.showRewardVideoAd();return !!r;}
+        catch(e){S.toast('No video is ready right now. Try again in a moment.',2200);return false;}
+        finally{after(was);}},
+      async interstitial(){if(!IN||S.hook('isPlaying'))return;
+        try{const ok=await S.timeout(A.prepareInterstitial({adId:IN,isTesting:TEST,npa:MINOR}).then(()=>true),3000,false);
+          if(ok&&!S.hook('isPlaying')){await A.showInterstitial();after(false);}}catch(e){}}
+    };}
+  let starting=null;
+  ADS.start=()=>{if(ADS.impl)return Promise.resolve(ADS.impl);if(starting)return starting;
+    starting=setup().then(x=>{ADS.impl=x;S.emit('adsReady',!!x);return x;}).catch(e=>{ADS.why='error '+(e&&e.message);return null;}).finally(()=>{starting=null;});return starting;};
+  ADS.ready=()=>!!ADS.impl;
+  ADS.noAds=()=>S.store.get('kit.noads','')==='1';   /* the game sets this when "no ads" is bought: Studio.store.set('kit.noads','1') */
+  ADS.rewarded=()=>ADS.impl?ADS.impl.rewarded():Promise.resolve(false);
+  ADS.interstitial=()=>(ADS.impl&&!ADS.noAds())?ADS.impl.interstitial():Promise.resolve();
+  /* (kit 1.3, Ørjan 5.12) interstitials only once the player is hooked, only on good moments, never after a loss */
+  const POL=Object.assign({hookedMin:20,sessions:2,graceMin:3,gapMin:4},A0.policy||{});
+  let lastAd=0;
+  ADS.hooked=()=>S.play.sec()>=POL.hookedMin*60&&S.play.sess()>=POL.sessions;
+  ADS.momentOk=kind=>!!kind&&kind!=='loss'&&ADS.hooked()&&Date.now()-S.play.start>=POL.graceMin*60000&&Date.now()-lastAd>=POL.gapMin*60000;
+  ADS.moment=async kind=>{
+    if(!ADS.impl||ADS.noAds()||!ADS.momentOk(kind)||S.hook('isPlaying'))return false;
+    lastAd=Date.now();
+    try{if(S.stats&&S.stats.event)S.stats.event('ad',{kind:'interstitial',at:String(kind).slice(0,20)});}catch(e){}
+    await S.timeout(ADS.impl.interstitial(),45000);return true;};
+  ADS.privacy=()=>ADS.impl?ADS.impl.privacy():Promise.resolve();
+  ADS.askTracking=()=>ADS.impl?ADS.impl.askTracking():Promise.resolve();
+  S.on('flags',()=>{if(!ADS.impl)ADS.start();});
+})();
+
+/* ===== Studio kit: in-app purchases (RevenueCat, iPhone + Android) — from Stable 1770 =====
+   Off until the switch store_ios / store_android is on (admins always) and the app has the RevenueCat plugin
+   (WITH_PURCHASES=1). The server function studio-iap-grant checks every purchase with RevenueCat and answers
+   which store transactions are new; each one is given once (also guarded on the phone), so a purchase and its
+   receipt can never both give coins (Stable: double payout, fixed with this + a 10 s lock).
+   Studio.iap.ready()        purchases can be made
+   Studio.iap.price(id)      the store's own price text ('kr 29,00'), or null when the product does not exist:
+                             HIDE products without a price (Apple/Google reject buttons that do nothing)
+   Studio.iap.buy(id)        -> true when given (hooks.grant(id) has run)
+   Studio.iap.restore()      "Restore purchases" (one-time products come back through hooks.owned(id)) */
+(function(){
+  const S=window.Studio,C=S.cloud,P0=S.cfg.products||{};
+  const IAP=S.iap={impl:null,prices:{},busy:false,why:'not started'};
+  const ids=()=>[...(P0.consumable||[]),...(P0.oneTime||[])];
+  const TXK='kit.iap-tx';
+  let lockUntil=0;
+  IAP.apply=function(res,quiet){
+    const seen=S.store.json(TXK,[])||[];let n=0;
+    (res&&Array.isArray(res.grant)?res.grant:[]).forEach(g=>{const tx=String(g.tx||''),id=String(g.product||'');
+      if(!tx||!id||seen.includes(tx))return;seen.push(tx);try{S.hook('grant',id);n++;S.emit('granted',id);}catch(e){}});
+    S.store.setJson(TXK,seen.slice(-300));
+    (res&&Array.isArray(res.owned)?res.owned:[]).forEach(id=>{try{S.hook('owned',id);}catch(e){}});
+    try{C.last=null;C.sync();}catch(e){}
+    if(!n&&!quiet&&res&&Array.isArray(res.owned)&&res.owned.length)S.toast('Purchases restored',2000);
+    return n;};
+  async function setup(){
+    const P=S.plugin('Purchases');
+    if(!(S.ios||S.android)){IAP.why='web';return null;}
+    const key=S.ios?(S.cfg.revenuecat||{}).ios:(S.cfg.revenuecat||{}).android,plat=S.ios?'ios':'android';
+    if(!P){IAP.why='no RevenueCat plugin in this app build';return null;}
+    if(!S.flag(S.ios?'store_ios':'store_android')){IAP.why='switch off';return null;}
+    if(!key||!ids().length){IAP.why='no RevenueCat key or products in studio.config.json';return null;}
+    const uid=(await C.session()).uid;
+    await P.configure({apiKey:key,appUserID:uid});
+    const prods={};
+    try{const r=await P.getProducts({productIdentifiers:ids(),type:'NON_SUBSCRIPTION'});
+      (r&&r.products||[]).forEach(p=>{prods[p.identifier]=p;IAP.prices[p.identifier]=p.priceString;});}catch(e){}
+    const grant=b=>C.fn('studio-iap-grant',Object.assign({platform:plat},b||{}));
+    IAP.why='ok';
+    return{
+      async buy(id){const p=prods[id];if(!p){S.toast('This item is not available right now.',2200);return false;}
+        try{await P.purchaseStoreProduct({product:p});}catch(e){return false;}   /* cancelled or failed */
+        try{return IAP.apply(await grant({product:id}))>0;}
+        catch(e){S.toast('Your purchase is safe. It is added when you are back online.',3200);S.store.set('kit.iap-pending','1');return false;}},
+      async restore(quiet){try{await P.restorePurchases();IAP.apply(await grant({}),quiet);S.store.set('kit.iap-pending',null);}
+        catch(e){if(!quiet)S.toast('Could not reach the store. Try again in a moment.',2400);}}
+    };}
+  let starting=null;
+  IAP.start=()=>{if(IAP.impl)return Promise.resolve(IAP.impl);if(starting)return starting;
+    starting=setup().then(x=>{IAP.impl=x;if(x&&(S.store.get('kit.iap-pending','')==='1'||!S.store.get('kit.iap-checked','')))
+        setTimeout(()=>{x.restore(true);S.store.set('kit.iap-checked','1');},3000);
+      S.emit('iapReady',!!x);return x;}).catch(e=>{IAP.why='error '+(e&&e.message);return null;}).finally(()=>{starting=null;});return starting;};
+  IAP.ready=()=>!!IAP.impl;
+  IAP.price=id=>IAP.prices[id]||null;
+  IAP.buy=function(id){
+    if(!IAP.impl||IAP.busy||Date.now()<lockUntil)return Promise.resolve(false);
+    IAP.busy=true;lockUntil=Date.now()+10000;
+    return IAP.impl.buy(id).finally(()=>{IAP.busy=false;});};
+  IAP.restore=()=>IAP.impl?IAP.impl.restore(false):Promise.resolve();
+  S.on('flags',()=>{if(!IAP.impl)IAP.start();});
+})();
+
+/* ===== Studio kit: "Backup and restore code" screen =====
+   Lesson from Stable: restore codes must be easy to find, or players who move from the test app to the real app (or
+   to a new phone) lose everything. Open it from the game's settings with Studio.ui.cloud().
+   Texts are English; a game can replace them: Studio.ui.texts = {...} (same keys as T below), e.g. for Norwegian. */
+(function(){
+  const S=window.Studio,C=S.cloud;
+  const UI=S.ui=S.ui||{};
+  const T={title:'Cloud save',yourCode:'Your restore code',copy:'Copy code',copied:'Code copied.',writeDown:'Write it down: ',
+    keep:'Keep this code somewhere safe. On a new phone, open the game, go to Settings, Backup and restore code, and type it in.',
+    moving:'Moving from another phone?',movingNote:'Type the code from your other phone. This replaces the progress on this phone.',
+    restore:'Restore',again:'Tap Restore again to replace the progress on this phone.',working:'Restoring…',
+    ok:'Restored! Starting again…','bad-code':'The code has 12 letters and numbers.',same:'That is the code for this phone.',
+    'not-found':'No save found with that code.',offline:'Could not reach the server. Check your connection and try again.',
+    notOnline:'Not online',back:'Back'};
+  UI.texts=UI.texts||{};
+  const t=k=>UI.texts[k]||T[k];
+  UI.cloud=function(){
+    if(!C.on){S.toast(t('notOnline'));return;}
+    let ov=document.getElementById('studioCloud');if(ov)ov.remove();
+    ov=document.createElement('div');ov.id='studioCloud';
+    ov.style.cssText='position:fixed;inset:0;z-index:2147483100;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.6);padding:16px;box-sizing:border-box';
+    ov.innerHTML='<div class="sk-card"><h2></h2><p class="sk-l"></p><div class="sk-code">…</div><button class="sk-copy"></button>'
+      +'<p class="sk-n"></p><h3></h3><p class="sk-n sk-m"></p><input class="sk-in" placeholder="XXXX-XXXX-XXXX" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false">'
+      +'<button class="sk-go"></button><p class="sk-msg" hidden></p><button class="sk-back"></button></div>';
+    const st=document.createElement('style');
+    st.textContent='#studioCloud .sk-card{width:100%;max-width:380px;max-height:90vh;overflow:auto;background:#1a1f29;color:#f4f1ea;border-radius:18px;padding:18px;font:500 15px/1.35 system-ui,sans-serif;text-align:center}'
+      +'#studioCloud h2{margin:0 0 6px;font-size:22px}#studioCloud h3{margin:14px 0 4px;font-size:17px}#studioCloud p{margin:6px 0}#studioCloud .sk-n{text-align:left;opacity:.8;font-size:14px}'
+      +'#studioCloud .sk-code{font:800 26px/1.2 ui-monospace,monospace;letter-spacing:2px;margin:4px 0 8px;user-select:text;-webkit-user-select:text}'
+      +'#studioCloud button{display:block;width:100%;margin:8px 0 0;padding:12px;border:0;border-radius:12px;background:#ffd23f;color:#111;font:700 16px system-ui,sans-serif}'
+      +'#studioCloud .sk-back{background:transparent;color:#f4f1ea;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}'
+      +'#studioCloud .sk-in{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:0;font:700 20px ui-monospace,monospace;text-align:center;letter-spacing:2px}';
+    ov.appendChild(st);document.body.appendChild(ov);
+    const q=s=>ov.querySelector(s);
+    q('h2').textContent=t('title');q('.sk-l').textContent=t('yourCode');q('.sk-copy').textContent=t('copy');q('.sk-n').textContent=t('keep');
+    q('h3').textContent=t('moving');q('.sk-m').textContent=t('movingNote');q('.sk-go').textContent=t('restore');q('.sk-back').textContent=t('back');
+    const msg=m=>{const e=q('.sk-msg');e.textContent=m||'';e.hidden=!m;};
+    C.restoreCode().then(c=>{q('.sk-code').textContent=c||t('notOnline');});
+    q('.sk-copy').onclick=async()=>{const c=C.code&&C.fmt(C.code);if(!c)return;try{await navigator.clipboard.writeText(c);msg(t('copied'));}catch(e){msg(t('writeDown')+c);}};
+    q('.sk-in').addEventListener('input',e=>{const v=C.fmt(e.target.value).slice(0,14);if(e.target.value!==v)e.target.value=v;});
+    let armed=false;
+    q('.sk-go').onclick=async()=>{const code=q('.sk-in').value;
+      if(code.replace(/[^0-9A-F]/gi,'').length!==12){msg(t('bad-code'));return;}
+      if(!armed){armed=true;msg(t('again'));setTimeout(()=>{armed=false;},6000);return;}
+      armed=false;msg(t('working'));msg(t(await C.restore(code)));};
+    q('.sk-back').onclick=()=>{ov.remove();S.emit('cloudClosed');};
+    return ov;};
 })();
 
 </script><!--studio-kit:end-->
@@ -3141,10 +3492,13 @@ function randomEnemyNear(x, y, maxD){
 }
 
 /* ------------------------------ PLAYER / STATS ------------------------------ */
+/* Calm water (8.12.2026): nobody had cleared stage 1 (runs ended after ~53 s at level 3). Until the first stage
+   clear, stage 1 on normal water is gentler: less grime, softer hits, a little more XP. */
+function rookieHelp(){ return ST && ST.idx === 0 && !(SAVE.heat | 0) && !((SAVE.stats && SAVE.stats.wins) | 0); }
 function newRun(duckId){
   const duck = DUCK_BY_ID[duckId] || DUCKS[0];
   run = {
-    duck, time: 0, kills: 0, level: 1, xp: 0, need: xpNeed(1), pendingLv: 0, chipsFound: 0,
+    duck, rookie: rookieHelp(), time: 0, kills: 0, level: 1, xp: 0, need: xpNeed(1), pendingLv: 0, chipsFound: 0,
     weapons: [], passives: {}, passOrder: [], rerolls: 0, revives: 0,
     spawnAcc: 0, swarmT: 30, bossIdx: 0, bossWarned: -1, ringsDone: {}, bosses: [], bossKills: {},
     dmgBy: {}, heat: SAVE.heat, won: false, over: false, evolvedCount: 0,
@@ -3180,12 +3534,12 @@ function recalc(){
   p.speed = 160 * (1 + 0.04 * (sh.spd || 0) + (T.spd || 0) + 0.08 * plv('fins'));
   p.magnet = 60 * (1 + 0.2 * (sh.mag || 0) + (T.mag || 0) + 0.3 * plv('magnet'));
   p.armor = (sh.armor || 0) + (T.armor || 0) + plv('rubber');
-  p.regen = 0.15 * (sh.regen || 0) + (T.regen || 0) + 0.3 * plv('warm');
+  p.regen = 0.15 * (sh.regen || 0) + (T.regen || 0) + 0.3 * plv('warm') + (run.rookie ? 0.6 : 0);
   p.crit = 0.05 + (T.crit || 0) + 0.06 * plv('lucky');
   p.dmgMul = 1 + 0.05 * (sh.dmg || 0) + (T.dmg || 0) + 0.1 * plv('scrub');
   p.cdMul = Math.max(0.35, (1 - 0.03 * (sh.cd || 0)) * (1 - (T.cd || 0)) * (1 - 0.07 * plv('timer')));
   p.areaMul = 1 + (T.area || 0) + 0.1 * plv('foam');
-  p.xpMul = 1 + 0.06 * (sh.xp || 0) + (T.xp || 0) + 0.08 * plv('charm');
+  p.xpMul = (1 + 0.06 * (sh.xp || 0) + (T.xp || 0) + 0.08 * plv('charm')) * (run.rookie ? 1.4 : 1);
   p.chipMul = 1 + 0.1 * (sh.greed || 0) + (T.chips || 0) + 0.1 * plv('charm');
   p.projSpd = 1 + 0.08 * plv('bubbles'); p.projLife = 1 + 0.1 * plv('bubbles');
   p.invHit = 0.45 + 0.12 * plv('clean'); p.dmgTaken = 1 - 0.04 * plv('clean');
@@ -3266,8 +3620,8 @@ function diffMul(){
   const ramp = Math.min(1, t / 480), shp = 1 + (S.hp - 1) * (0.25 + 0.75 * ramp), sdm = 1 + (S.dmg - 1) * (0.3 + 0.7 * ramp);
   return {
     // stage 1 creatures have 30 % less health (bosses are unchanged)
-    hp: (1 + t / 60 * 0.2 + Math.pow(Math.max(0, t - 240) / 60, 1.5) * 0.3) * (1 + 0.3 * h) * shp * (ST.idx === 0 ? 0.7 : 1),
-    dmg: (1 + t / 600 * 0.9) * (1 + 0.15 * h) * sdm,
+    hp: (1 + t / 60 * 0.2 + Math.pow(Math.max(0, t - 240) / 60, 1.5) * 0.3) * (1 + 0.3 * h) * shp * (ST.idx === 0 ? 0.7 : 1) * (run.rookie ? 0.85 : 1),
+    dmg: (1 + t / 600 * 0.9) * (1 + 0.15 * h) * sdm * (run.rookie ? 0.55 : 1),
     spd: 1 + Math.min(0.25, t / 2400) + 0.03 * h + S.spd
   };
 }
@@ -3311,8 +3665,8 @@ function pickType(){
   const t = run.dtime, m = t / 60;
   const w = [['suds', Math.max(3, 10 - m * 0.6)]];
   if (t > 25) w.push(['bubble', 2]);
-  if (t > 40) w.push(['sponge', 2.5 + m * 0.7]);
-  if (t > 75) w.push(['fizzer', 2 + m * 0.5]);
+  if (t > (run.rookie ? 85 : 40)) w.push(['sponge', (2.5 + m * 0.7) * (run.rookie ? 0.6 : 1)]);   /* calm water: the tough sponges come later and fewer */
+  if (t > (run.rookie ? 110 : 75)) w.push(['fizzer', 2 + m * 0.5]);
   if (t > 110) w.push(['sock', 1.6 + m * 0.6]);
   if (t > 190){ let tur = 0; for (const e of elist) if (e.type === 'turret' && !e.dead) tur++; if (tur < 3 + m * 0.6) w.push(['turret', 0.6 + m * 0.12]); }
   if (t > 230) w.push(['loofah', 1 + m * 0.55]);
@@ -3361,7 +3715,7 @@ function updateEt(){
 function meterDmg(e, d){
   if (run.bossIdx >= 4 || run.bossDue || run.won || !(d > 0)) return;
   // while bosses are up, grime counts less (1 boss: 2/3, 2: 1/2 ...): fighting the boss is the fast way on
-  const f = e.boss ? d / e.maxhp * BOSS_FILL : d / meterNeed(run.bossIdx) / (1 + 0.5 * run.bossAlive);
+  const f = e.boss ? d / e.maxhp * BOSS_FILL : d / meterNeed(run.bossIdx) / (1 + 0.5 * run.bossAlive) * (run.rookie && !e.boss ? 1.7 : 1);   /* calm water: the first bosses come sooner */
   run.phaseDmg[run.bossIdx] += d; run.fillBoss[run.bossIdx] += e.boss ? f : 0;
   run.meter = Math.min(1, run.meter + f);
 }
@@ -3392,8 +3746,9 @@ function director(dt){
   // by accident: dead bosses stayed in run.bosses and were recycled, so "boss alive" was nearly always true.)
   const paced = bossAlive || run.bossIdx > 0;
   if (paced) rate *= 0.45;
+  if (run.rookie) rate *= 0.62;
   if (t < 8) rate = 0.6;
-  const maxAlive = Math.min(MAX_ENEMIES - 30, 16 + t * 0.5 + h * 12);
+  const maxAlive = Math.min(MAX_ENEMIES - 30, run.rookie ? 12 + t * 0.32 : 16 + t * 0.5 + h * 12);
   run.spawnAcc += rate * dt;
   let guard = 0;
   while (run.spawnAcc >= 1 && guard++ < 20){
@@ -3408,8 +3763,8 @@ function director(dt){
   // bubble swarms
   run.swarmT -= dt;
   if (run.swarmT <= 0){
-    run.swarmT = rand(18, 26) * (paced ? 1.6 : 1);
-    const n = Math.min(26, 5 + Math.floor(t / 35));
+    run.swarmT = rand(18, 26) * (paced ? 1.6 : 1) * (run.rookie ? 1.4 : 1);
+    const n = Math.min(26, 5 + Math.floor(t / 35)) - (run.rookie ? 2 : 0);
     const [x, y] = spawnPos(40);
     const a = Math.atan2(player.y - y, player.x - x);
     const s = ETYPES.bubble.spd * diffMul().spd;
@@ -5327,7 +5682,7 @@ function step(dt){
   if (!run.won) updateEt();
   if (run.comboT > 0){ run.comboT -= dt; if (run.comboT <= 0) run.combo = 0; }
   if (run.won){ run.winT -= dt; if (run.winT <= 0 && !run.over){ if (run.trueWin && !bot) startEnding(); else endRun(true); return; } }
-  if (!player.alive && player.deadT > 1.5 && !run.over){ endRun(false); return; }
+  if (!player.alive && player.deadT > 1.5 && !run.over){ if (offerRevive()) return; endRun(false); return; }
   if (pearlPitchT > 0) pearlPitchT -= dt;
   updateStage(dt);
   updatePlayer(dt);
@@ -5552,6 +5907,8 @@ function updateHints(dt){
   } else if (run.hintStage === 2){
     if (hintTimer <= 0) showHint('Scoop up the pearls to level up', 99);
     if (run.level >= 2){ run.hintStage = 3; hintTimer = 0.01; }
+  } else if (run.hintStage === 3 && !SAVE.seen.goal && run.time > 4){
+    if (hintTimer <= 0){ SAVE.seen.goal = 1; persist(); run.hintStage = 4; showHint('Goal: fill the boss meter at the top, then pop the boss. Beat all four bosses to clean the tub!', 6); }
   }
 }
 
@@ -6938,6 +7295,8 @@ function endRun(won, left){
     if (!SAVE.cosm.medal && STAGES.every(st => (SAVE.medals[st.id] | 0) >= 3)){ SAVE.cosm.medal = true; SAVE.cosm.wear = true; notes.unshift('Gold on every stage! You earned the Champion Medal. Your duck wears it now (toggle it on the duck screen).'); }
     if (run.trueWin){ if (!SAVE.trueWins){ chips += 500; notes.unshift('All ten stages sparkling clean! +500 bonus rubber chips. You are the Ultimate Duck!'); } SAVE.trueWins++; }
   }
+  if (ownDouble()){ bonus.push(['Double Chips', 'Thank you for supporting us!', 'x2 · +' + chips]); chips *= 2; }
+  run.chipsGot = chips; run.adDoubled = false;
   SAVE.chips += chips;
   s.kills += run.kills;
   for (const k in run.killsBy) s.byType[k] = (s.byType[k] | 0) + run.killsBy[k];
@@ -6967,6 +7326,7 @@ function endRun(won, left){
   const g = $('sumGrid'); g.innerHTML = '';
   const stat = (v, l) => { const d = document.createElement('div'); d.className = 'stat'; d.innerHTML = '<b></b><span></span>'; d.querySelector('b').textContent = v; d.querySelector('span').textContent = l; g.appendChild(d); };
   stat(fmtTime(run.time), won ? 'Clear time' : 'Survived'); stat(fmtNum(run.kills), 'Grime popped'); stat(run.level, 'Level'); stat('+' + chips, 'Rubber chips');
+  showAdDouble();
   const mb = $('medalBox'); mb.innerHTML = ''; mb.classList.toggle('hidden', !won);
   if (won){
     const disc = document.createElement('span'); disc.className = 'medal big m' + medal; mb.appendChild(disc);
@@ -7253,7 +7613,7 @@ function renderSettings(box, compact){
   // studio kit: anonymous play stats switch + Send feedback (main Settings screen only)
   if (!compact && window.Studio && Studio.stats){
     const r = document.createElement('div'); r.className = 'setrow';
-    const l = document.createElement('div'); l.className = 'lbl'; l.innerHTML = 'Share anonymous play stats<small>Helps us fix bugs and balance stages. No name, no account.</small>';
+    const l = document.createElement('div'); l.className = 'lbl'; l.innerHTML = 'Share anonymous play stats<small>Helps us fix bugs and balance stages. No name, no e-mail.</small>';
     const b = document.createElement('button'); b.className = 'tog'; const on = Studio.stats.enabled();
     b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? 'On' : 'Off'; b.setAttribute('aria-label', 'Share anonymous play stats');
     b.addEventListener('click', () => { Studio.stats.setEnabled(!Studio.stats.enabled()); Snd.play('click'); renderSettings(box, compact); });
@@ -7264,6 +7624,7 @@ function renderSettings(box, compact){
     fb.addEventListener('click', () => { Snd.play('click'); Studio.ui.feedback(); });
     f.appendChild(fl); f.appendChild(fb); box.appendChild(f);
   }
+  if (!compact) moneyRows(box);
 }
 let confirmCb = null, confirmReturn = null;
 function askConfirm(text, cb){
@@ -7386,6 +7747,9 @@ on('heatDown', () => { SAVE.heat = Math.max(0, SAVE.heat - 1); persist(); render
 on('heatUp', () => { SAVE.heat = Math.min(SAVE.maxHeat, SAVE.heat + 1); persist(); renderDucks(); });
 on('pauseBtn', pauseGame);
 on('bResume', resumeGame);
+on('reviveYes', () => reviveAnswer(true));
+on('reviveNo', () => reviveAnswer(false));
+on('bAdDouble', () => adDouble());
 on('bQuit', () => askConfirm('Leave this run? You still keep the chips you earned.', () => { hide('scrPause'); endRun(false, true); }));
 on('bReroll', reroll);
 on('bChestOk', closeChest);
@@ -7472,11 +7836,85 @@ function botLevel(){
     applyOption(opts[i] || opts[0]);
   }
 }
+/* ------------------------------ MONEY (studio kit 40-ads / 45-iap, Ørjan 5.12) ------------------------------
+   Everything stays hidden until the server switches are on (studio_flags ads_ios/ads_android and store_ios/store_android for 'quackpocalypse';
+   admins see them on) AND the app has the AdMob/RevenueCat plugins.
+   - Rewarded video (always the player's choice): pop back up once per run after being popped, or double the
+     chips of a run on the summary.
+   - Full-screen ads only through Studio.goodMoment after a win, once the player is hooked – never after a loss.
+   - One purchase: quack_chips2x "Double Chips" = 2x rubber chips forever + no full-screen ads. Kept outside the
+     save (duckDefense.own2x), so Reset progress never takes it; Restore purchases brings it back. */
+const MON = { PID: 'quack_chips2x' };
+const kitAds = () => { const S = window.Studio; return S && S.ads && S.ads.ready && S.ads.ready() ? S : null; };
+const kitIap = () => { const S = window.Studio; return S && S.iap && S.iap.ready && S.iap.ready() ? S : null; };
+function ownDouble(){ try { return localStorage.getItem('duckDefense.own2x') === '1'; } catch (e) { return false; } }
+function setOwnDouble(){ try { localStorage.setItem('duckDefense.own2x', '1'); if (window.Studio && Studio.store) Studio.store.set('kit.noads', '1'); } catch (e) {} }
+function offerRevive(){
+  if (bot || run.reviveOffered || run.time < 30) return false;
+  const S = kitAds(); if (!S) return false;
+  run.reviveOffered = true; state = 'revive'; releaseInput(); Snd.duck(true);
+  show('reviveAsk'); try { $('reviveYes').focus({ preventScroll: true }); } catch (e) {}
+  return true;
+}
+function adRevive(){
+  player.alive = true; player.deadT = 0; player.hp = player.maxHp * 0.6; player.inv = 3;
+  showBanner('Back on the water!', 'Second chance', false); Snd.play('evolve');
+  ringFx(player.x, player.y, 10, 420, 0.6, '#6fdcae', 12);
+  query(player.x, player.y, 420, Q2);
+  for (const e of Q2.slice()){ const a = Math.atan2(e.y - player.y, e.x - player.x); hurtEnemy(e, e.boss ? 200 : 9999, 'revive', Math.cos(a), Math.sin(a), 600, true); }
+  eplist.length = 0;
+}
+async function reviveAnswer(yes){
+  hide('reviveAsk'); Snd.duck(false);
+  if (state !== 'revive') return;
+  const S = kitAds();
+  if (yes && S && await S.ads.rewarded()){
+    adRevive(); state = 'play'; startCountdown(); lastT = 0;
+    try { Studio.stats.event('ad', { what: 'revive', stage: ST.idx + 1, sec: Math.floor(run.time) }); } catch (e) {}
+    return;
+  }
+  state = 'play'; endRun(false);
+}
+function showAdDouble(){
+  const b = $('bAdDouble'), S = kitAds(), c = run.chipsGot | 0;
+  const on = !!(S && c > 0 && !run.adDoubled && !bot);
+  b.classList.toggle('hidden', !on);
+  if (on) b.textContent = '▶ Watch a video: double your chips (+' + c + ')';
+}
+async function adDouble(){
+  const S = kitAds(), c = run.chipsGot | 0; if (!S || run.adDoubled || c <= 0) return;
+  run.adDoubled = true; $('bAdDouble').classList.add('hidden');
+  if (await S.ads.rewarded()){
+    SAVE.chips += c; SAVE.stats.chipsTotal = (SAVE.stats.chipsTotal || 0) + c; persist();
+    const v = $('sumGrid').querySelectorAll('.stat b'); if (v[3]) v[3].textContent = '+' + (c * 2);
+    showBanner('Chips doubled!', '+' + c + ' rubber chips', false); Snd.play('level');
+    try { Studio.stats.event('ad', { what: 'double', chips: c }); } catch (e) {}
+  } else { run.adDoubled = false; showAdDouble(); }
+}
+function moneyRows(box){
+  const ads = kitAds(), iap = kitIap(), S = window.Studio;
+  const row = (html, btnText, cls, fn, id) => {
+    const r = document.createElement('div'); r.className = 'setrow';
+    const l = document.createElement('div'); l.className = 'lbl'; l.innerHTML = html; r.appendChild(l);
+    if (btnText){ const b = document.createElement('button'); b.className = cls || 'btn alt small'; if (id) b.id = id; b.textContent = btnText; b.addEventListener('click', () => { Snd.play('click'); fn(b); }); r.appendChild(b); }
+    box.appendChild(r);
+  };
+  const price = iap && iap.iap.price(MON.PID);
+  if (ownDouble()) row('Double Chips<small>Owned – thank you! 2x rubber chips, no full-screen ads.</small>');
+  else if (price) row('Double Chips forever<small>2x rubber chips from every run, and no full-screen ads.</small>', price, 'btn small', async () => { await iap.iap.buy(MON.PID); renderSettings(box, false); }, 'bBuyDouble');
+  if (iap) row('Restore purchases<small>Bought on another phone? Get it back here.</small>', 'Restore', null, async () => { await iap.iap.restore(); renderSettings(box, false); }, 'bRestore');
+  if (ads) row('Privacy choices<small>How ads may use your data</small>', 'Open', null, () => ads.ads.privacy(), 'bAdPrivacy');
+  if (S && S.ui && S.ui.cloud && S.cloud && S.cloud.on) row('Backup and restore code<small>Move your progress to a new phone</small>', 'Open', null, () => S.ui.cloud(), 'bCloud');
+}
 /* studio kit hooks (studio-kit/README.md): ads/updates never interrupt a round; stats get a little progress */
 if (window.Studio){
   Studio.hooks.isPlaying = () => state === 'play';
   Studio.hooks.pause = () => { if (state === 'play') pauseGame(); };
   Studio.hooks.resume = () => {};   /* the player resumes from the pause screen */
+  Studio.hooks.canReload = () => state !== 'play' && state !== 'level' && state !== 'revive';
+  Studio.hooks.grant = id => { if (id === MON.PID){ setOwnDouble(); showBanner('Double Chips!', 'Thank you for supporting us', false); Snd.play('level'); if (!$('scrSettings').classList.contains('hidden')) renderSettings($('setList'), false); } };
+  Studio.hooks.owned = id => { if (id === MON.PID) setOwnDouble(); };
+  try { if (Studio.cloud && Studio.cloud.skip) Studio.cloud.skip.push('own2x'); } catch (e) {}   /* purchases come back from the store, not from a restore code */
   Studio.hooks.statsInfo = () => ({ stageMax: (SAVE.stageMax | 0) + 1, cleared: stagesCleared(), runs: SAVE.stats.runs | 0, wins: SAVE.stats.wins | 0, duck: SAVE.sel, heat: SAVE.maxHeat | 0, state });
 }
 /* Developer/test API (unlockAll, giveWeapon, setBot, DBG …): only on a developer's own computer (file:, localhost,

@@ -1,0 +1,42 @@
+{
+  "products": [
+    {
+      "id": "quack_chips2x",
+      "type": "NON_CONSUMABLE",
+      "ref": "Double chips (permanent)",
+      "price": "4.99",
+      "reviewNote": "One-time purchase. Doubles the rubber chips earned from every run, forever, and turns off the optional full-screen ads. Buy it in Settings (button on the title screen) under 'Double Chips forever'. 'Restore purchases' is right below it.",
+      "screenshot": ".github/asc/iap/quack_chips2x.png",
+      "loc": {
+        "en-US": {
+          "name": "Double Chips",
+          "desc": "2x rubber chips every run, forever. No full-screen ads."
+        },
+        "no": {
+          "name": "Doble chips",
+          "desc": "2x chips hver runde, for alltid. Ingen helskjermreklame"
+        },
+        "de-DE": {
+          "name": "Doppelte Chips",
+          "desc": "2x Chips pro Runde, für immer. Ohne Vollbildwerbung."
+        },
+        "fr-FR": {
+          "name": "Jetons doublés",
+          "desc": "2x jetons à chaque partie, à vie. Sans pub plein écran."
+        },
+        "es-ES": {
+          "name": "Fichas dobles",
+          "desc": "2x fichas en cada partida, para siempre. Sin anuncios."
+        },
+        "es-MX": {
+          "name": "Fichas dobles",
+          "desc": "2x fichas en cada partida, para siempre. Sin anuncios."
+        },
+        "pt-BR": {
+          "name": "Fichas em dobro",
+          "desc": "2x fichas em cada partida, para sempre. Sem anúncios."
+        }
+      }
+    }
+  ]
+}

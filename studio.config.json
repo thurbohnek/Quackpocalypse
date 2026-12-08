@@ -1,17 +1,30 @@
 {
-  "$comment": "Studio kit settings (studio-kit/README.md). Everything here is public. So far Quackpocalypse uses the kit's Studio.grane intro and anonymous stats + Send feedback (\"modules\"); the rest of the kit comes when the apps move to the kit. Build: node studio-kit/build/studio-build.mjs (puts the kit into index.html between <!--studio-kit:start/end--> – run it after changing index.html).",
+  "$comment": "Studio kit settings (studio-kit/README.md). Everything here is public. Quackpocalypse uses the kit's intro, anonymous stats + Send feedback, cloud backup (save key duckDefense.v1 is under storagePrefix), switches, age support, rewarded/interstitial ads and the Double Chips purchase – all ads/purchases stay off until studio_flags ads_*/store_* are switched on. Build: node studio-kit/build/studio-build.mjs (puts the kit into index.html between <!--studio-kit:start/end--> – run it after changing index.html).",
   "id": "quackpocalypse",
   "name": "Quackpocalypse",
   "fullName": "Quackpocalypse: Duck Survivor",
   "storagePrefix": "duckDefense.",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "webPlay": false,
   "background": "#5cc4d6",
   "intro": true,
   "modules": [
     "intro",
-    "stats"
+    "stats",
+    "cloud",
+    "cloud-ui",
+    "flags",
+    "age",
+    "ads",
+    "iap"
   ],
+  "products": {
+    "$comment": "Store product ids. consumable = can be bought again.",
+    "consumable": [],
+    "oneTime": [
+      "quack_chips2x"
+    ]
+  },
   "game": {
     "buildCmd": "",
     "html": "index.html",

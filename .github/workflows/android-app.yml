@@ -21,6 +21,14 @@ on:
         description: 'versionName'
         required: true
         default: '1.0'
+      purchases:
+        description: 'Include purchases (RevenueCat plugin)'
+        type: boolean
+        default: true
+      ads:
+        description: 'Include AdMob ads (admob.androidAppId in studio.config.json)'
+        type: boolean
+        default: true
       debug_touch:
         description: 'Test build only: log touches and errors to logcat'
         type: boolean
@@ -59,6 +67,8 @@ jobs:
           VERSION_CODE: ${{ inputs.version_code }}
           VERSION_NAME: ${{ inputs.version_name }}
           DEBUG_TOUCH: ${{ inputs.debug_touch && '1' || '' }}
+          WITH_PURCHASES: ${{ inputs.purchases && '1' || '' }}
+          WITH_ADS: ${{ inputs.ads && '1' || '' }}
         run: |
           set -o pipefail
           { npm install --no-audit --no-fund && bash scripts/prepare.sh; } 2>&1 | tee build.log
