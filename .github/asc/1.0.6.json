@@ -1,0 +1,15 @@
+{
+ "build": "2612081203",
+ "whatsNew": {
+  "en-US": "• Calmer first runs for new players and a clearer goal\n• New: optional video to keep going once per run or double your chips, Double Chips, and a backup & restore code\n• Tips no longer hide behind the level-up cards, cleaner run summary, Stats shows short play times\n• You choose whether to share anonymous play stats",
+  "no": "• Roligere første runder for nye spillere og et tydeligere mål\n• Nytt: valgfri video for å fortsette én gang per runde eller doble chipsene, Double Chips og kode for sikkerhetskopi\n• Tips skjules ikke lenger bak nivåkortene, ryddigere oppsummering, Stats viser korte spilletider\n• Du velger selv om du vil dele anonym spillstatistikk",
+  "de-DE": "• Ruhigere erste Runden für neue Spieler und ein klareres Ziel\n• Neu: optionales Video, um einmal pro Runde weiterzumachen oder Chips zu verdoppeln, Double Chips und ein Backup-Code\n• Tipps liegen nicht mehr hinter den Level-up-Karten, sauberere Zusammenfassung, Statistiken zeigen kurze Spielzeiten\n• Du entscheidest, ob du anonyme Spielstatistiken teilst",
+  "fr-FR": "• Premières parties plus calmes pour les nouveaux joueurs et un objectif plus clair\n• Nouveau : vidéo facultative pour continuer une fois par partie ou doubler vos jetons, Double Chips et un code de sauvegarde\n• Les astuces ne passent plus derrière les cartes de niveau, résumé plus propre, temps de jeu courts affichés\n• Vous choisissez de partager ou non des statistiques anonymes",
+  "es-ES": "• Primeras partidas más tranquilas para nuevos jugadores y un objetivo más claro\n• Nuevo: vídeo opcional para seguir una vez por partida o duplicar tus fichas, Double Chips y código de copia de seguridad\n• Los consejos ya no quedan detrás de las cartas de nivel, resumen más limpio, tiempos cortos en Stats\n• Tú decides si compartes estadísticas anónimas",
+  "es-MX": "• Primeras partidas más tranquilas para nuevos jugadores y un objetivo más claro\n• Nuevo: video opcional para seguir una vez por partida o duplicar tus fichas, Double Chips y código de respaldo\n• Los consejos ya no quedan detrás de las cartas de nivel, resumen más limpio, tiempos cortos en Stats\n• Tú decides si compartes estadísticas anónimas",
+  "pt-BR": "• Primeiras partidas mais calmas para novos jogadores e um objetivo mais claro\n• Novo: vídeo opcional para continuar uma vez por partida ou dobrar suas fichas, Double Chips e código de backup\n• As dicas não ficam mais atrás das cartas de nível, resumo mais limpo, Stats mostra tempos curtos\n• Você escolhe se compartilha estatísticas anônimas"
+ },
+ "iaps": [
+  "quack_chips2x"
+ ]
+}
