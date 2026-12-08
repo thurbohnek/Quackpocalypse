@@ -46,7 +46,8 @@
   },
   "site": {
     "$comment": "live = where the apps fetch quiet updates of the game (Cloudflare Pages, studio.grane.app/<path>/); the page there is app/dist/index.html from branch live (Stable .github/games-live.json).",
-    "live": "https://studio.grane.app/quack/"
+    "live": "https://studio.grane.app/quack/",
+    "privacy": "https://studio.grane.app/quack/privacy.html"
   },
   "supabase": {
     "url": "https://aagsijugicoyvrjpbwfk.supabase.co",
