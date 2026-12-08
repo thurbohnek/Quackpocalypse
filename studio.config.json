@@ -16,7 +16,8 @@
     "flags",
     "age",
     "ads",
-    "iap"
+    "iap",
+    "live-update"
   ],
   "products": {
     "$comment": "Store product ids. consumable = can be bought again.",
@@ -42,6 +43,10 @@
     "package": "app.grane.quackpocalypse",
     "playLive": false,
     "orientation": "portrait"
+  },
+  "site": {
+    "$comment": "live = where the apps fetch quiet updates of the game (Cloudflare Pages, studio.grane.app/<path>/); the page there is app/dist/index.html from branch live (Stable .github/games-live.json).",
+    "live": "https://studio.grane.app/quack/"
   },
   "supabase": {
     "url": "https://aagsijugicoyvrjpbwfk.supabase.co",

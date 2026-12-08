@@ -1,4 +1,4 @@
-/* Quackpocalypse app shell (added to index.html by app/scripts/prepare.sh, only inside the store apps).
+/* Quackpocalypse app shell (added to app/dist/index.html by app/build-page.mjs; does nothing outside the store apps).
    Android back button: works like Esc in the game (pause in a run, back to the title from menus,
    close dialogs). On the title screen it sends the app to the background instead of closing it.
    During the Studio.grane intro (studio kit) back skips the intro. */

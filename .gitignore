@@ -1,4 +1,5 @@
 .studio/
-dist/
+/dist/
 studio-kit/node_modules/
-app/dist/
+app/dist/*
+!app/dist/index.html

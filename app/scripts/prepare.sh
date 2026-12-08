@@ -11,27 +11,20 @@ VN=${VERSION_NAME:?set VERSION_NAME}
 PKG=app.grane.quackpocalypse
 echo "Quackpocalypse Android: $VN ($VC), $PKG"
 
-# 1. The game is built into the app: www/index.html = ../index.html with
-#    - local fonts instead of Google Fonts (the app works offline and loads nothing from Google),
-#    - app-shell.js (Android back button).
-rm -rf www && mkdir -p www/fonts
-cp ../index.html www/index.html
-cp fonts/*.woff2 www/fonts/
-node - <<'NODE'
+# 1. The game is built into the app: www/index.html = app/dist/index.html (node build-page.mjs: ../index.html with
+#    the fonts built in as data: URLs instead of Google Fonts, and app-shell.js for the Android back button). The same
+#    page goes into the iPhone app and to studio.grane.app/quack/ (live updates), so all three are identical.
+rm -rf www && mkdir -p www
+node build-page.mjs
+cp dist/index.html www/index.html
+if [ -n "${DEBUG_TOUCH:-}" ]; then node - <<'NODE'
 const fs = require('fs');
 const f = 'www/index.html';
-let s = fs.readFileSync(f, 'utf8');
-const css = fs.readFileSync('fonts/fonts.css', 'utf8');
-const before = s.length;
-s = s.replace(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\s*/, '')
-     .replace(/<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2[^"]*">/, '<style>\n' + css + '</style>');
-if (s.length === before || /fonts\.googleapis/.test(s)) { console.error('Could not replace the Google Fonts link in index.html'); process.exit(1); }
-let shell = fs.readFileSync('native/app-shell.js', 'utf8');
-if (process.env.DEBUG_TOUCH) shell += "\n;if(window.Studio&&Studio.isDev()){['pointerdown','pointerup','click','touchstart'].forEach(function(t){window.addEventListener(t,function(e){var el=e.target;console.log('[touch] '+t+' '+Math.round(e.clientX||0)+','+Math.round(e.clientY||0)+' '+(el&&(el.id||el.className||el.tagName)))},true)});window.addEventListener('error',function(e){console.log('[err] '+e.message+' '+e.lineno)});console.log('[touch] vp '+innerWidth+'x'+innerHeight+' dpr '+devicePixelRatio);\n}";   // test builds only, and only when Studio.dev(true) is on
-s = s.replace(/<\/body>/i, '<script>\n' + shell + '</script>\n</body>');
-fs.writeFileSync(f, s);
-console.log('www/index.html ready (' + s.length + ' bytes, local fonts, app shell)');
+const dbg = "if(window.Studio&&Studio.isDev()){['pointerdown','pointerup','click','touchstart'].forEach(function(t){window.addEventListener(t,function(e){var el=e.target;console.log('[touch] '+t+' '+Math.round(e.clientX||0)+','+Math.round(e.clientY||0)+' '+(el&&(el.id||el.className||el.tagName)))},true)});window.addEventListener('error',function(e){console.log('[err] '+e.message+' '+e.lineno)});console.log('[touch] vp '+innerWidth+'x'+innerHeight+' dpr '+devicePixelRatio);\n}";   // test builds only, and only when Studio.dev(true) is on
+fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/<\/body>(?![\s\S]*<\/body>)/i, '<script>\n' + dbg + '</script>\n</body>'));
 NODE
+fi
+echo "www/index.html ready ($(wc -c < www/index.html) bytes, fonts built in, app shell)"
 cp native/icon-512.png www/icon-512.png
 
 # 1b. Optional native plugins (workflow inputs purchases / ads): RevenueCat and AdMob (+ Unity mediation).
