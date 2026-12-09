@@ -1,5 +1,14 @@
 # Endringer fra Claude-chatter (nyeste øverst)
 
+## 2026-12-09 – lettere start, like vanskelig mot slutten (bare main/beta, ikke live ennå)
+- Ny `STAGE_EASE` per brett: [0.55, 0.6, 0.68, 0.76, 0.84, 0.9, 0.95, 1, 1, 1]. Erstatter det gamle «brett 1: 70 % HP».
+- Vanlige fiender: HP ganges med E, og HP-veksten utover i runden er også tregere (E på veksten, og den bratte veksten etter 4 min starter (1 − E)·400 s senere). Skade ganges med 0,4 + 0,6·E.
+- Bosser: HP ganges med 0,2 + 0,8·E. Det er fast per brett og følger ikke spillerens oppsett. Boss-skade følger fiendeskaden.
+- Brett 8–10 er helt uendret (E = 1). Rookie-hjelpen på brett 1 er beholdt.
+- Hvorfor: `run`-statistikken (46 runder) har 0 seire. Den eneste lange ekte runden (461 s, nivå 20) døde.
+- Simulert med en bot som unngår fiender, skudd og varslede angrep, 3 runder per oppsett. Brett 1 uten kjøpte oppgraderinger: før 0/3 seire (død etter ~5–7 min), nå 1/3 seire og ~7–9 min. Brett 2: før død etter ~3,5–5 min, nå ~6 min. Brett 10 med fullt kjøpt: likt før og etter.
+- Bygget med komprimert kit (`npm install` i studio-kit/, så studio-build). Spillet har ingen egne testskript. Røyktestet i Playwright uten feil.
+
 ## 2026-12-09 – reklamesjekk (studio-kit 1.4.7)
 - studio-kit 1.4.7 installert (`Studio.ads.busy`, live-oppdatering laster aldri på nytt bak en reklame).
 - Gjenoppliving med video: «Revived!»-banner og gjenoppliving bare når videoen ble sett ferdig. Pauseskjermen kan ikke åpne seg på grunn av videoen (`adOn` i `visibilitychange` og `Studio.hooks.pause`). Hvis videoen ikke blir sett ferdig, slutter runden og et kort sier «No revive».
