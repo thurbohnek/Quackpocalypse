@@ -1,5 +1,9 @@
 # Endringer fra Claude-chatter (nyeste øverst)
 
+## 2026-12-11 – lettere start sluppet til live
+- `live` flyttet til 02ae194 (STAGE_EASE fra 9.12). Røyktestet igjen i Playwright (390×844): PLAY starter runden, 40 s uten feil.
+- Hvorfor: alle 53 runder i statistikken er på brett 1–2, og nesten ingen vinner. Snittet dør etter ~50 s på nivå 2–3.
+
 ## 2026-12-09 – lettere start, like vanskelig mot slutten (bare main/beta, ikke live ennå)
 - Ny `STAGE_EASE` per brett: [0.55, 0.6, 0.68, 0.76, 0.84, 0.9, 0.95, 1, 1, 1]. Erstatter det gamle «brett 1: 70 % HP».
 - Vanlige fiender: HP ganges med E, og HP-veksten utover i runden er også tregere (E på veksten, og den bratte veksten etter 4 min starter (1 − E)·400 s senere). Skade ganges med 0,4 + 0,6·E.
