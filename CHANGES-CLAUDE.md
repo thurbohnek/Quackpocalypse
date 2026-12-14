@@ -1,5 +1,17 @@
 # Endringer fra Claude-chatter (nyeste øverst)
 
+## 2026-12-14 – studio-kit 1.4.11 (felles chat)
+Rettinger fra Crusher-chattens QA-liste:
+- **Tilbakeknappen:** `Studio.kitBack()` lukker kitets egne vinduer (feedback, «your stats», gjenopprettingskode og oppdateringsstriper). Statistikkspørsmålet blir stående til spilleren har svart.
+- **Skylagring:** `kit.noads` står i `KIT_KEYS`, så en gjenopprettingskode kopierer aldri «ingen reklame» videre.
+- **Uten nett ved oppstart:** reklame og butikk starter også fra bryteren som er lagret på telefonen.
+- **Belønningsvideo:** lastingen gir opp etter 15 s, med melding, og visningen etter 120 s.
+- **Gjenopprett kjøp:** `iap.restore()` gir `{ok, found}` og sier «No purchases to restore» når det ikke er noe å hente.
+- **Kjøpssperren** på 10 s gjelder bare etter et ekte kjøp, ikke etter et avbrutt kjøp.
+- **Kitets egen toast** ligger øverst, ikke over spillknappene.
+- `app/native/app-shell.js`: tilbakeknappen bruker `Studio.kitBack()`. Dette er en del av den native appen og gjelder først fra neste butikkversjon. Til da lukker den gamle koden fortsatt feedback-vinduet.
+- Bygget på nytt og røyktestet: kit 1.4.11, ingen feil i konsollen, og feedback-vinduet lukkes med `kitBack`.
+
 ## 2026-12-11 – lettere start sluppet til live
 - `live` flyttet til 02ae194 (STAGE_EASE fra 9.12). Røyktestet igjen i Playwright (390×844): PLAY starter runden, 40 s uten feil.
 - Hvorfor: alle 53 runder i statistikken er på brett 1–2, og nesten ingen vinner. Snittet dør etter ~50 s på nivå 2–3.

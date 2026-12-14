@@ -18,7 +18,8 @@
     // during the Studio.grane intro (studio kit) back just skips the intro
     if (window.Studio && Studio.intro && Studio.intro.active){ Studio.intro.end(); return; }
     // the Send feedback box (studio kit) closes first
-    var fb = document.getElementById('studioFeedback'); if (fb){ var c = fb.querySelector('.c'); if (c) c.click(); else fb.remove(); return; }
+    if (window.Studio && Studio.kitBack){ if (Studio.kitBack()) return; }
+    else { var fb = document.getElementById('studioFeedback'); if (fb){ var c = fb.querySelector('.c'); if (c) c.click(); else fb.remove(); return; } }
     if (shown('scrTitle') && !shown('confirm')){ App.minimizeApp(); return; }
     window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Escape', key: 'Escape', bubbles: true }));
   });
