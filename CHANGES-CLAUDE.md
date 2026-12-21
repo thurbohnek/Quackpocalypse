@@ -1,5 +1,16 @@
 # Endringer fra Claude-chatter (nyeste øverst)
 
+## 2026-12-21 – brett 2-spranget, tapsskjerm, zoom på telefon, menyer (main/beta, IKKE live)
+- Nybegynnerhjelpen er nå en mengde (`run.rookie` 0–1, tabellen `HELP`) som fases ut over brett 1–3, i stedet for å forsvinne helt etter første seier. Aldri hjelp på varmere vann.
+- Simulert med en enkel bot, 14 runder per brett, median overlevelse før → nå: brett 1 første gang 226 → 226 s, brett 1 etter seier 95 → 158 s, brett 2 74 → 149 s, brett 3 104 → 119 s, brett 4 105 → 105 s.
+- Sluttskjermen: ny boks «N more chips to …» / «You can afford an upgrade!» med Upgrades-knapp. Back i butikken går tilbake til sluttskjermen.
+- Første tap fyller opp til 40 chips (`GIFT_TO`), én gang, bare hvis ingenting er kjøpt (`SAVE.seen.gift`).
+- Telefon: kameraet er 30 % nærmere (mindre på små nettbrett, uendret fra 700 px bredde). Fiendene dukker opp på samme avstand som før (`cam.far`).
+- Perler er mintgrønne i stedet for hvite, så de ikke ligner på såpefiendene.
+- Resume øverst i pausemenyen, egen bakgrunn på bunnfeltet i «Pick a Duck», mindre hintbobler.
+- Testet i Playwright med ekte trykk (320–844 px bredde + nettbrett), ingen feil. Ikke testet på ekte telefon.
+- Til felles chat: `studio_events` har ingen grense på antall innsendinger, og robotøkter (Play/App Store-testere) bør filtreres. Vibrasjon krever native plugin.
+
 ## 2026-12-14 (2) – kjøpet tilbys på et godt øyeblikk (studio-kit 1.4.12, felles chat)
 - Ørjan: kjøpet («dobbel for alltid») lå bare i innstillingene. Nå tilbys det rolig i `Studio.goodMoment` via `hooks.offer`: et kort nederst med tittel, tekst, pris og «No thanks».
 - Kitets regler:
