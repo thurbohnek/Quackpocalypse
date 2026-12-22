@@ -1,5 +1,10 @@
 # Endringer fra Claude-chatter (nyeste øverst)
 
+## 2026-12-22 – vibrasjon (main/beta, IKKE live)
+- Bruker `Studio.haptic` (studio-kit 1.4.13): lite treff `light`, stort treff (15 % av livet eller mer) `medium`, nytt nivå `success`, bossdød `heavy`, når anda dør `error`. Treff vibrerer høyst én gang per 0,3 s.
+- Ny bryter «Vibration» i Settings og pause (`SAVE.settings.vib`, på som standard, også for gamle lagringer). Bryteren vises bare når `Studio.canHaptic()` er sann.
+- Testet i Playwright med etterlignet Haptics-plugin og uten plugin, ingen feil. Ikke testet på ekte telefon: trenger iPhone-app 1.0.8 eller neste Android-versjon.
+
 ## 2026-12-22 – nybegynnerhjelpen (GIFT_TO) lagt ut på live, kit 1.4.13, app 1.0.8 (felles chat)
 - Ørjan sa ja 22.12. Siden er bygget på nytt med studio-kit 1.4.13. Spillkoden er ikke endret.
 - Nytt i kitet: `Studio.haptic('light'|'medium'|'heavy'|'success'|'warning'|'error')` og `Studio.canHaptic()`. Virker på iPhone fra app 1.0.8, gjør ingenting ellers.
