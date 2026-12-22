@@ -1,5 +1,12 @@
 # Endringer fra Claude-chatter (nyeste øverst)
 
+## 2026-12-22 – nybegynnerhjelpen (GIFT_TO) lagt ut på live, kit 1.4.13, app 1.0.8 (felles chat)
+- Ørjan sa ja 22.12. Siden er bygget på nytt med studio-kit 1.4.13. Spillkoden er ikke endret.
+- Nytt i kitet: `Studio.haptic('light'|'medium'|'heavy'|'success'|'warning'|'error')` og `Studio.canHaptic()`. Virker på iPhone fra app 1.0.8, gjør ingenting ellers.
+- `quack_chips2x` var aldri sendt til Apple. Sendes med iPhone-versjon 1.0.8.
+- Supabase: høyst 300 hendelser per spiller per time (resten forkastes stille), testtelefoner er filtrert bort i `studio_daily` og `studio_player_days`.
+- Testet i nettleser: starter og kan spilles uten feil.
+
 ## 2026-12-21 – brett 2-spranget, tapsskjerm, zoom på telefon, menyer (main/beta, IKKE live)
 - Nybegynnerhjelpen er nå en mengde (`run.rookie` 0–1, tabellen `HELP`) som fases ut over brett 1–3, i stedet for å forsvinne helt etter første seier. Aldri hjelp på varmere vann.
 - Simulert med en enkel bot, 14 runder per brett, median overlevelse før → nå: brett 1 første gang 226 → 226 s, brett 1 etter seier 95 → 158 s, brett 2 74 → 149 s, brett 3 104 → 119 s, brett 4 105 → 105 s.

@@ -1,0 +1,15 @@
+{
+  "build": "",
+  "whatsNew": {
+    "en-US": "• An easier start for new players: smoother first stages and a clear next upgrade\n• New optional one-time purchase: Double Chips\n• Small improvements and bug fixes",
+    "no": "• Lettere start for nye spillere: jevnere første brett og tydelig neste oppgradering\n• Nytt valgfritt engangskjøp: Doble chips\n• Små forbedringer og feilrettinger",
+    "de-DE": "• Leichterer Einstieg für neue Spieler: sanftere erste Level und klares nächstes Upgrade\n• Neuer optionaler Einmalkauf: Doppelte Chips\n• Kleine Verbesserungen und Fehlerbehebungen",
+    "fr-FR": "• Un début plus facile pour les nouveaux joueurs : premiers niveaux plus doux et prochaine amélioration bien visible\n• Nouvel achat unique facultatif : Jetons doublés\n• Petites améliorations et corrections",
+    "es-ES": "• Un comienzo más fácil para nuevos jugadores: primeros niveles más suaves y próxima mejora clara\n• Nueva compra única opcional: Fichas dobles\n• Pequeñas mejoras y correcciones",
+    "es-MX": "• Un comienzo más fácil para nuevos jugadores: primeros niveles más suaves y próxima mejora clara\n• Nueva compra única opcional: Fichas dobles\n• Pequeñas mejoras y correcciones",
+    "pt-BR": "• Um começo mais fácil para novos jogadores: primeiras fases mais suaves e próxima melhoria clara\n• Nova compra única opcional: Fichas em dobro\n• Pequenas melhorias e correções"
+  },
+  "iaps": [
+    "quack_chips2x"
+  ]
+}
