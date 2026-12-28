@@ -2,7 +2,8 @@
 
 ## 28.12.2026 – vibrasjon virker også i dagens Android-app (felles chat, bare main/beta – IKKE live)
 - `vib()` bruker `navigator.vibrate` på Android (appen og Chrome) når Haptics-tillegget mangler, så det trengs ikke nytt app-bygg. iPhone er uendret. Bryteren vises der telefonen kan vibrere (`canVib`).
-- Testet i Playwright med etterlignet app, ikke på ekte telefon.
+- Ørjan kjente ingen vibrasjon i Chrome på Android 28.12 kl. 09.36 (pulser på 15–30 ms). Pulsene er nå 40–250 ms, og bryteren gir 300 ms når den slås på. Årsaken er ikke bekreftet.
+- Testet i Playwright med etterlignet app, ikke bekreftet på ekte telefon.
 
 ## 2026-12-22 – vibrasjon (main/beta, IKKE live)
 - Bruker `Studio.haptic` (studio-kit 1.4.13): lite treff `light`, stort treff (15 % av livet eller mer) `medium`, nytt nivå `success`, bossdød `heavy`, når anda dør `error`. Treff vibrerer høyst én gang per 0,3 s.
