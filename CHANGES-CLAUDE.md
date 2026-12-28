@@ -1,5 +1,9 @@
 # Endringer fra Claude-chatter (nyeste øverst)
 
+## 28.12.2026 – studio-kit 1.4.15: reklamen venter til den er lukket (felles chat, live + main)
+- Reklamemodulen svarer når en fullskjermsreklame ÅPNER og når bonusen er tjent, så spill og lyd gikk videre bak reklamen. Kitet venter nå til den er lukket. Lukkes en video for tidlig, sier spillet det.
+- Bare studio-kit er endret. Prøvd med etterlignet reklame, ikke på telefon.
+
 ## 2026-12-22 – nybegynnerhjelpen (GIFT_TO) lagt ut på live, kit 1.4.13, app 1.0.8 (felles chat)
 - Ørjan sa ja 22.12. Siden er bygget på nytt med studio-kit 1.4.13. Spillkoden er ikke endret.
 - Nytt i kitet: `Studio.haptic('light'|'medium'|'heavy'|'success'|'warning'|'error')` og `Studio.canHaptic()`. Virker på iPhone fra app 1.0.8, gjør ingenting ellers.
