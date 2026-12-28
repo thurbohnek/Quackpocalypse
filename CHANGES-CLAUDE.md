@@ -4,6 +4,9 @@
 - Bruker `Studio.haptic` (studio-kit 1.4.13): lite treff `light`, stort treff (15 % av livet eller mer) `medium`, nytt nivå `success`, bossdød `heavy`, når anda dør `error`. Treff vibrerer høyst én gang per 0,3 s.
 - Ny bryter «Vibration» i Settings og pause (`SAVE.settings.vib`, på som standard, også for gamle lagringer). Bryteren vises bare når `Studio.canHaptic()` er sann.
 - Testet i Playwright med etterlignet Haptics-plugin og uten plugin, ingen feil. Ikke testet på ekte telefon: trenger iPhone-app 1.0.8 eller neste Android-versjon.
+## 28.12.2026 – studio-kit 1.4.15: reklamen venter til den er lukket (felles chat, live + main)
+- Reklamemodulen svarer når en fullskjermsreklame ÅPNER og når bonusen er tjent, så spill og lyd gikk videre bak reklamen. Kitet venter nå til den er lukket. Lukkes en video for tidlig, sier spillet det.
+- Bare studio-kit er endret. Prøvd med etterlignet reklame, ikke på telefon.
 
 ## 2026-12-22 – nybegynnerhjelpen (GIFT_TO) lagt ut på live, kit 1.4.13, app 1.0.8 (felles chat)
 - Ørjan sa ja 22.12. Siden er bygget på nytt med studio-kit 1.4.13. Spillkoden er ikke endret.
