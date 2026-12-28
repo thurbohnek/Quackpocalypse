@@ -1,7 +1,7 @@
 # Endringer fra Claude-chatter (nyeste øverst)
 
 ## 28.12.2026 – vibrasjon virker også i dagens Android-app (felles chat, bare main/beta – IKKE live)
-- `vib()` bruker `navigator.vibrate` i Android-appen når Haptics-tillegget mangler, så det trengs ikke nytt app-bygg. iPhone er uendret. Bryteren vises der telefonen kan vibrere (`canVib`).
+- `vib()` bruker `navigator.vibrate` på Android (appen og Chrome) når Haptics-tillegget mangler, så det trengs ikke nytt app-bygg. iPhone er uendret. Bryteren vises der telefonen kan vibrere (`canVib`).
 - Testet i Playwright med etterlignet app, ikke på ekte telefon.
 
 ## 2026-12-22 – vibrasjon (main/beta, IKKE live)
