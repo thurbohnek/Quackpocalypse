@@ -41,7 +41,7 @@
   },
   "android": {
     "package": "app.grane.quackpocalypse",
-    "playLive": false,
+    "playLive": true,
     "orientation": "portrait"
   },
   "site": {

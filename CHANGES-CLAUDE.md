@@ -1,5 +1,8 @@
 # Endringer fra Claude-chatter (nyeste øverst)
 
+## 30.12.2026 – nettsiden: Google Play-knapp (felles chat, live `2eb8142` + main)
+- `android.playLive` er nå true i `studio.config.json`: siden på studio.grane.app lenker til Google Play i stedet for «Android: coming soon». Ingenting endres i selve spillet eller appene.
+
 ## 28.12.2026 – vibrasjon virker også i dagens Android-app (felles chat, bare main/beta – IKKE live)
 - `vib()` bruker `navigator.vibrate` på Android (appen og Chrome) når Haptics-tillegget mangler, så det trengs ikke nytt app-bygg. iPhone er uendret. Bryteren vises der telefonen kan vibrere (`canVib`).
 - Ørjan kjente ingen vibrasjon i Chrome på Android 28.12 kl. 09.36 (pulser på 15–30 ms). Pulsene er nå 40–250 ms, og bryteren gir 300 ms når den slås på. Årsaken er ikke bekreftet.
