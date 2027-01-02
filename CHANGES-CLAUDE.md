@@ -1,5 +1,11 @@
 # Endringer fra Claude-chatter (nyeste øverst)
 
+## 2.1.2027 – svar til spillere, studio-kit 1.4.17 (felles chat, bare main/beta – IKKE live)
+- «Send feedback» sender med en tilfeldig kode som også ligger på telefonen. Studio.grane kan svare på den, og spilleren ser svaret én gang i spillet («Reply from Studio.grane», OK / Write back). Ny modul `replies` i `studio.config.json`.
+- Kortet kommer bare på menyene, aldri i en runde.
+- Personvernsiden har fått et punkt om koden. Testet i nettleser med etterlignet server på 360×640: sendt, vist, lukket, ikke vist igjen.
+- **Må ikke til `live` før databasedelen er lagt inn** (`studio-kit/supabase/migrations/2027-01-02-replies.sql`) og Ørjan har prøvd på beta.
+
 ## 30.12.2026 – nettsiden: Google Play-knapp (felles chat, live `2eb8142` + main)
 - `android.playLive` er nå true i `studio.config.json`: siden på studio.grane.app lenker til Google Play i stedet for «Android: coming soon». Ingenting endres i selve spillet eller appene.
 
